@@ -1,0 +1,103 @@
+{
+  "parties": {
+    "value": "Acme Vendor LLC (Vendor) and Buyer Corp (Customer)",
+    "evidence": "Acme Vendor LLC (\"Vendor\") and Buyer Corp (\"Customer\").",
+    "confidence": "high",
+    "missing": false
+  },
+  "term": {
+    "value": "Initial term of twelve (12) months",
+    "evidence": "continues for twelve (12) months, ending January 14, 2027",
+    "confidence": "high",
+    "missing": false
+  },
+  "effectiveDate": {
+    "value": "2026-01-15",
+    "evidence": "entered into as of January 15, 2026 (\"Effective Date\")",
+    "confidence": "high",
+    "missing": false
+  },
+  "endDate": {
+    "value": "2027-01-14",
+    "evidence": "ending January 14, 2027 (the \"Initial Term\")",
+    "confidence": "high",
+    "missing": false
+  },
+  "autoRenewal": {
+    "value": true,
+    "evidence": "shall automatically renew for successive twelve (12) month periods",
+    "confidence": "high",
+    "missing": false
+  },
+  "noticePeriod": {
+    "value": "thirty (30) days prior to term end",
+    "evidence": "written notice of non-renewal at least thirty (30) days prior to the end of the then-current term",
+    "confidence": "high",
+    "missing": false
+  },
+  "noticePeriodDays": {
+    "value": 30,
+    "evidence": "at least thirty (30) days prior",
+    "confidence": "high",
+    "missing": false
+  },
+  "pricing": {
+    "value": "Annual subscription fee of $120,000, invoiced annually in advance",
+    "evidence": "annual subscription fee of One Hundred Twenty Thousand Dollars ($120,000), invoiced annually in advance",
+    "confidence": "high",
+    "missing": false
+  },
+  "priceEscalators": {
+    "value": "5% increase upon each renewal anniversary",
+    "evidence": "Fees shall increase by five percent (5%) upon each renewal anniversary.",
+    "confidence": "high",
+    "missing": false
+  },
+  "liabilityCap": {
+    "value": null,
+    "evidence": "there is no monetary cap on either party's aggregate liability",
+    "confidence": "high",
+    "missing": true,
+    "assumption": "Source explicitly states no monetary cap; treated as uncapped."
+  },
+  "indemnification": {
+    "value": "Vendor IP infringement indemnity with prompt notice and Vendor control of defense",
+    "evidence": "Vendor shall indemnify Customer against third-party claims alleging that the Services infringe intellectual property rights",
+    "confidence": "high",
+    "missing": false
+  },
+  "slas": {
+    "value": "Commercially reasonable efforts only; no uptime %, response times, or credits",
+    "evidence": "No specific uptime percentage, response time, or service credits are committed in this Agreement.",
+    "confidence": "high",
+    "missing": false
+  },
+  "terminationRights": {
+    "value": "Termination for material breach with 30-day cure; no TFC",
+    "evidence": "Either party may terminate this Agreement for material breach if the breach remains uncured thirty (30) days after written notice.",
+    "confidence": "high",
+    "missing": false
+  },
+  "terminationForConvenience": {
+    "value": false,
+    "evidence": "This Agreement does not include a right to terminate for convenience.",
+    "confidence": "high",
+    "missing": false
+  },
+  "dataTerms": {
+    "value": "Customer owns Customer Data; Vendor processes solely to provide Services; no DPA attached",
+    "evidence": "A separate DPA is not attached to this Agreement.",
+    "confidence": "medium",
+    "missing": false
+  },
+  "overallConfidence": "high",
+  "gaps": [
+    "No liability cap",
+    "No termination for convenience",
+    "No measurable SLA / service credits",
+    "No attached DPA"
+  ],
+  "notes": [
+    "All values quoted from the sample MSA; liability marked missing because source states there is no monetary cap."
+  ]
+}

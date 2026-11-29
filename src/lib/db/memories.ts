@@ -100,14 +100,36 @@ export async function formatUserContext(
   userId = "default",
 ): Promise<string> {
   const rows = await listMemories(domain, userId, 12);
-  if (rows.length === 0) {
+  const sections: string[] = [];
+
+  if (domain === "contract") {
+    const { listContracts, summarizeContractForContext } = await import(
+      "@/lib/contract/store"
+    );
+    const contracts = await listContracts(userId, 5);
+    if (contracts.length > 0) {
+      sections.push(
+        "Recent contracts:",
+        ...contracts.map(
+          (c, index) => `${index + 1}. ${summarizeContractForContext(c)}`,
+        ),
+      );
+    }
+  }
+
+  if (rows.length === 0 && sections.length === 0) {
     return "No stored memory for this domain yet.";
   }
 
-  return rows
-    .map(
-      (row, index) =>
-        `${index + 1}. [${row.kind}] ${row.content} (${row.createdAt.toISOString()})`,
-    )
-    .join("\n");
+  if (rows.length > 0) {
+    sections.push(
+      "Memories:",
+      ...rows.map(
+        (row, index) =>
+          `${index + 1}. [${row.kind}] ${row.content} (${row.createdAt.toISOString()})`,
+      ),
+    );
+  }
+
+  return sections.join("\n");
 }

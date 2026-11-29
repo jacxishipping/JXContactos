@@ -6,6 +6,12 @@ import {
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
+import type {
+  ContractExtraction,
+  NegotiationBrief,
+  RenewalCalendar,
+  RiskScorecard,
+} from "@/lib/contract/types";
 
 export const memories = pgTable("memories", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -22,5 +28,27 @@ export const memories = pgTable("memories", {
     .notNull(),
 });
 
+export const contracts = pgTable("contracts", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: varchar("user_id", { length: 128 }).notNull().default("default"),
+  title: varchar("title", { length: 512 }).notNull(),
+  sourceText: text("source_text").notNull(),
+  sourceKind: varchar("source_kind", { length: 32 }).notNull().default("paste"),
+  fileName: varchar("file_name", { length: 512 }),
+  extraction: jsonb("extraction").$type<ContractExtraction | null>(),
+  riskScorecard: jsonb("risk_scorecard").$type<RiskScorecard | null>(),
+  renewalCalendar: jsonb("renewal_calendar").$type<RenewalCalendar | null>(),
+  negotiationBrief: jsonb("negotiation_brief").$type<NegotiationBrief | null>(),
+  status: varchar("status", { length: 32 }).notNull().default("ingested"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
 export type Memory = typeof memories.$inferSelect;
 export type NewMemory = typeof memories.$inferInsert;
+export type ContractRow = typeof contracts.$inferSelect;
+export type NewContract = typeof contracts.$inferInsert;

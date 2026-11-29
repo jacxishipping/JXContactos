@@ -1,0 +1,23 @@
+MASTER SERVICES AGREEMENT
+
+This Master Services Agreement ("Agreement") is entered into as of January 15, 2026 ("Effective Date") by and between:
+
+Acme Vendor LLC ("Vendor")
+and
+Buyer Corp ("Customer").
+
+1. Term. The initial term begins on the Effective Date and continues for twelve (12) months, ending January 14, 2027 (the "Initial Term"). Thereafter, this Agreement shall automatically renew for successive twelve (12) month periods unless either party provides written notice of non-renewal at least thirty (30) days prior to the end of the then-current term.
+
+2. Fees. Customer shall pay Vendor an annual subscription fee of One Hundred Twenty Thousand Dollars ($120,000), invoiced annually in advance. Fees shall increase by five percent (5%) upon each renewal anniversary.
+
+3. Service Levels. Vendor will use commercially reasonable efforts to provide the Services. No specific uptime percentage, response time, or service credits are committed in this Agreement.
+
+4. Limitation of Liability. EXCEPT FOR WILLFUL MISCONDUCT, NEITHER PARTY'S LIABILITY UNDER THIS AGREEMENT SHALL BE LIMITED. For clarity, there is no monetary cap on either party's aggregate liability.
+
+5. Indemnification. Vendor shall indemnify Customer against third-party claims alleging that the Services infringe intellectual property rights, subject to prompt notice and Vendor's sole control of the defense.
+
+6. Termination. Either party may terminate this Agreement for material breach if the breach remains uncured thirty (30) days after written notice. This Agreement does not include a right to terminate for convenience.
+
+7. Data. Customer retains ownership of Customer Data. Vendor may process Customer Data solely to provide the Services. A separate DPA is not attached to this Agreement.
+
+8. Governing Law. This Agreement is governed by the laws of the State of Delaware.
