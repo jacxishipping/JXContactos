@@ -1,0 +1,117 @@
+{
+  "researchBrief": {
+    "topicFocus": "market",
+    "question": "Should Jacxi Shipping pilot autonomous mobile robots (AMRs) in two mid-market warehouses in 2026?",
+    "scope": [
+      "Mid-market US logistics warehouses (50–200 employees)",
+      "AMR / goods-to-person robotics only",
+      "Board review Q1 2026 decision window"
+    ],
+    "constraints": [
+      "High-stakes board recommendation — must not invent market stats or peer benchmarks",
+      "Any pilot commit requires human Approve / Modify / Reject",
+      "Stay factual; clearly separate analysis from recommendation"
+    ],
+    "knownFacts": [
+      "Two warehouses already run WMS AcmeFlow 4.2 (stated by ops lead)",
+      "CapEx soft ceiling mentioned verbally as under $2M combined — not in a signed budget"
+    ],
+    "openQuestions": [
+      "What is AcmeFlow's supported AMR integration surface?",
+      "Is the $2M capEx figure board-approved?",
+      "Which vendor shortlist is in scope?"
+    ],
+    "overallConfidence": "low",
+    "gaps": [
+      "Vendor ROI deck missing",
+      "McKinsey citation incomplete (no URL/year)",
+      "No peer warehouse case study attached",
+      "Industry payback claim unsourced"
+    ],
+    "notes": [
+      "Structured only from sample-research-notes.txt",
+      "Incomplete citation stubs left incomplete — never invented URLs or titles",
+      "Unsourced payback claim labeled, not filled with invented sources"
+    ]
+  },
+  "citations": [
+    {
+      "id": "src-mhi",
+      "title": "MHI Annual Industry Report — Robotics chapter excerpt",
+      "locator": "https://www.mhi.org/publications/report",
+      "publisher": "MHI",
+      "publishedDate": null,
+      "accessedDate": null,
+      "excerpt": "AMR deployments continue to expand in distribution centers",
+      "missing": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "src-internal",
+      "title": "Internal ops interview notes — Site A",
+      "locator": null,
+      "publisher": "Jacxi Shipping ops",
+      "publishedDate": "2025-11-10",
+      "accessedDate": null,
+      "excerpt": "Dock congestion at Site A is the top pain; labor overtime up YoY",
+      "missing": false,
+      "confidence": "medium"
+    },
+    {
+      "id": "src-missing",
+      "title": null,
+      "locator": null,
+      "publisher": null,
+      "publishedDate": null,
+      "accessedDate": null,
+      "excerpt": null,
+      "missing": true,
+      "confidence": null
+    },
+    {
+      "id": "src-mckinsey-incomplete",
+      "title": "McKinsey warehouse automation piece",
+      "locator": null,
+      "publisher": "McKinsey",
+      "publishedDate": null,
+      "accessedDate": null,
+      "excerpt": null,
+      "missing": true,
+      "confidence": null
+    }
+  ],
+  "notes": [
+    {
+      "id": "note-overtime",
+      "claim": "Site A overtime is up year-over-year",
+      "citationIds": ["src-internal"],
+      "evidenceExcerpt": "labor overtime up YoY",
+      "confidence": "high",
+      "isAnalysis": false
+    },
+    {
+      "id": "note-amr-analysis",
+      "claim": "AMR may reduce dock congestion if integration with AcmeFlow is feasible — feasibility not verified",
+      "citationIds": ["src-mhi", "src-internal"],
+      "evidenceExcerpt": "AMR deployments continue to expand in distribution centers; Dock congestion at Site A is the top pain",
+      "confidence": "low",
+      "isAnalysis": true
+    },
+    {
+      "id": "note-payback-unsourced",
+      "claim": "Industry payback is typically under 18 months",
+      "citationIds": [],
+      "evidenceExcerpt": null,
+      "confidence": null,
+      "isAnalysis": false
+    },
+    {
+      "id": "note-mckinsey-unsourced",
+      "claim": "McKinsey says automation ROI is strong",
+      "citationIds": ["src-mckinsey-incomplete"],
+      "evidenceExcerpt": null,
+      "confidence": "low",
+      "isAnalysis": false
+    }
+  ]
+}

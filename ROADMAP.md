@@ -10,7 +10,7 @@ Multi-domain AI agent SaaS. One active domain per session; shared chat/memory sh
 | Compliance Evidence & Gap Analysis | **Done** | Assessments, evidence mapping, matrix, gaps, package, remediation roadmap |
 | Underwriting & Decision Support | **Done** | Cases, scoring, red flags, decision memo, conditions, comparative analysis |
 | Specialized Engineering | **Done** | Issue briefs, architecture notes, quality flags, fix plan, PR draft |
-| General Research & Analysis | **Next** | Fallback domain in prompt/switcher; no dedicated workspace/tools yet |
+| General Research & Analysis | **Done** | Research briefs, sourced notes, citation stubs, synthesis, quality flags |
 
 Platform scaffold (Next.js App Router, Vercel AI SDK streaming + tools, Drizzle `memories`, domain switcher, review gate) is **done**.
 
@@ -48,24 +48,17 @@ Platform scaffold (Next.js App Router, Vercel AI SDK streaming + tools, Drizzle 
 - Verify: `npm run verify:engineering`
 - Key paths: `src/components/engineering/*`, `src/lib/engineering/*`, `src/app/api/engineering/**`
 
-## Next
-
 ### General Research & Analysis
 
-Focus: open-ended research, summarization, cited cross-domain questions (fallback mode).
+- Workspace + API + deterministic sourced-notes / citation / synthesis / quality engines
+- Domain tools and `research_briefs` persistence (`drizzle/0005_research.sql`)
+- Verify: `npm run verify:research`
+- Key paths: `src/components/research/*`, `src/lib/research/*`, `src/app/api/research/**`
+- Constraints: stay factual, cite sources, clearly separate analysis from recommendation; never invent citations
 
-Planned shape (mirror Contract / Compliance / Underwriting / Engineering):
+## Next
 
-1. Lightweight Research workspace (query / sources / brief) or chat-only polish — `src/components/research/*`
-2. Domain lib (`src/lib/research/*`) — types, schema, store, analyze, citation helpers
-3. API routes (`src/app/api/research/**`) when persistence is needed
-4. Research tools + runtime operating addendum in `src/lib/prompt.ts` / `src/lib/tools.ts`
-5. Optional migration under `drizzle/` and `npm run verify:research`
-6. Fixtures under `fixtures/` for smoke tests
-
-Constraints: stay factual, cite sources, clearly separate analysis from recommendation; never invent citations.
-
-## Cross-cutting (later)
+### Cross-cutting
 
 - Stronger User Context assembly (recent decisions, open deadlines, domain record summaries)
 - Auth / multi-tenant isolation
@@ -75,7 +68,7 @@ Constraints: stay factual, cite sources, clearly separate analysis from recommen
 
 ## Conventions for new domains
 
-Follow the pattern used by Contract / Compliance / Underwriting / Engineering:
+Follow the pattern used by Contract / Compliance / Underwriting / Engineering / Research:
 
 | Layer | Location |
 | --- | --- |
