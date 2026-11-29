@@ -28,6 +28,23 @@ Accuracy rules:
 - Negotiation brief positions must cite extracted evidence or triggered risk flags only.
 `.trim();
 
+const COMPLIANCE_OPERATING_ADDENDUM = `
+### Compliance Evidence & Gap Analysis — Operating Addendum (runtime)
+
+Workflow for this domain:
+1. Create an assessment via UI or \`createComplianceAssessment\` (framework: soc2 default; iso27001 / hipaa / gdpr extensible).
+2. Map evidence with \`saveComplianceMapping\` — every evidence item needs a real title/kind; never invent collection dates, populations, or operating effectiveness.
+3. Gap report, control status matrix, evidence package summary, and remediation roadmap are computed deterministically (also via \`recomputeComplianceArtifacts\` / \`getComplianceAnalysis\`).
+4. Risk flags: stale evidence (>90 days), policy-only controls, incomplete populations, missing operating effectiveness.
+5. Remediation recommendations MUST go through \`proposeAction\` for human Approve / Modify / Reject — never auto-execute remediations.
+6. Persist durable facts with \`saveMemory\` / \`createDeadlineAlert\` (domain=compliance).
+
+Accuracy rules:
+- Never invent evidence. Label gaps and confidence explicitly.
+- This is decision support, not formal audit attestation.
+- Package readiness and OE claims require mapped, dated, tested evidence only.
+`.trim();
+
 export function buildRuntimeInjection(
   domainId: DomainId,
   userContext: string,
@@ -43,6 +60,10 @@ export function buildRuntimeInjection(
 
   if (domainId === "contract") {
     lines.push("", CONTRACT_OPERATING_ADDENDUM);
+  }
+
+  if (domainId === "compliance") {
+    lines.push("", COMPLIANCE_OPERATING_ADDENDUM);
   }
 
   return lines.join("\n");

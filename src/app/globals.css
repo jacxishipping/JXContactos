@@ -797,6 +797,54 @@ input {
   font-size: 0.82rem;
 }
 
+.intake-form select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.75rem 0.95rem;
+  background: #fff;
+  color: var(--ink);
+}
+
+.mapping-evidence-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.status-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 700;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #f7faf7;
+}
+
+.status-pill.status-satisfied {
+  background: #e8f6ee;
+  border-color: #b7dfc6;
+  color: #1f6b42;
+}
+
+.status-pill.status-partial {
+  background: #fff8e8;
+  border-color: #f0d7a8;
+  color: #8a5a10;
+}
+
+.status-pill.status-gap,
+.status-pill.status-unmapped {
+  background: #fff7f6;
+  border-color: #f0c2bc;
+  color: #8a2f28;
+}
+
 @media (max-width: 960px) {
   .workspace {
     grid-template-columns: 1fr;

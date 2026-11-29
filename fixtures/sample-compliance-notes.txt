@@ -1,0 +1,20 @@
+SOC 2 evidence inventory notes (real items only — do not invent additional evidence)
+
+CC6.1 Logical access:
+- Evidence: "Access Control Policy v3" (policy). Collected 2025-01-10. No operating test attached. Source: policy library index.
+- Note: Only policy document is available for this control in the current package.
+
+CC6.2 Access provisioning:
+- Evidence: "Q1 user access provisioning population export" (population). Collected 2025-06-01. populationComplete=false (export covers IT dept only, not full workforce). operatingEffectiveness=not_tested. Source: HRIS export ticket #4412.
+
+CC6.3 Access removal:
+- Evidence: "Terminated user access review sample" (log). Collected 2026-08-15. operatingEffectiveness=tested. populationComplete=true for the sampled month. Source: SIEM export + ticketing join.
+
+CC7.1 Detection:
+- No evidence provided in this inventory.
+
+CC8.1 Change management:
+- Evidence: "Change Management Policy" (policy) collected 2026-09-01 — policy only.
+- Evidence: "September production change tickets sample" (log) collected 2026-09-20, operatingEffectiveness=tested, populationComplete=true.
+
+Other catalog controls (CC1.1, CC2.1, CC3.1, CC5.1, CC7.2, CC9.1): no evidence listed in this inventory.
