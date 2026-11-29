@@ -1,13 +1,15 @@
 "use client";
 
-import { useState } from "react";
-import { ChatPanel } from "@/components/chat-panel";
+import { useRef, useState } from "react";
+import { ChatPanel, type ChatPanelHandle } from "@/components/chat-panel";
+import { ContractWorkspace } from "@/components/contract/contract-workspace";
 import { DomainSwitcher } from "@/components/domain-switcher";
 import { MemoryPanel } from "@/components/memory-panel";
 import { DEFAULT_DOMAIN, type DomainId } from "@/lib/domains";
 
 export default function HomePage() {
   const [domain, setDomain] = useState<DomainId>(DEFAULT_DOMAIN);
+  const chatRef = useRef<ChatPanelHandle>(null);
 
   return (
     <div className="shell">
@@ -19,8 +21,16 @@ export default function HomePage() {
         <DomainSwitcher activeDomain={domain} onChange={setDomain} />
       </header>
 
+      {domain === "contract" ? (
+        <div className="contract-shell">
+          <ContractWorkspace
+            onAskAgent={(prompt) => chatRef.current?.sendPrompt(prompt)}
+          />
+        </div>
+      ) : null}
+
       <main className="workspace">
-        <ChatPanel domain={domain} />
+        <ChatPanel ref={chatRef} domain={domain} />
         <MemoryPanel domain={domain} />
       </main>
     </div>

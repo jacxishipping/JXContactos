@@ -2,12 +2,23 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { getDomain, type DomainId } from "@/lib/domains";
 import { ReviewGate } from "@/components/review-gate";
 
 type ChatPanelProps = {
   domain: DomainId;
+};
+
+export type ChatPanelHandle = {
+  sendPrompt: (text: string) => void;
 };
 
 function getText(message: UIMessage): string {
@@ -17,7 +28,8 @@ function getText(message: UIMessage): string {
     .join("");
 }
 
-export function ChatPanel({ domain }: ChatPanelProps) {
+export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
+  function ChatPanel({ domain }, ref) {
   const domainRef = useRef(domain);
   const [input, setInput] = useState("");
   const [modifyHint, setModifyHint] = useState<string | null>(null);
@@ -61,6 +73,19 @@ export function ChatPanel({ domain }: ChatPanelProps) {
   const domainMeta = getDomain(domain);
   const busy = status === "submitted" || status === "streaming";
 
+  useImperativeHandle(
+    ref,
+    () => ({
+      sendPrompt: (text: string) => {
+        const trimmed = text.trim();
+        if (!trimmed) return;
+        setModifyHint(null);
+        void sendMessage({ text: trimmed });
+      },
+    }),
+    [sendMessage],
+  );
+
   return (
     <section className="chat-panel">
       <header className="chat-header">
@@ -76,8 +101,9 @@ export function ChatPanel({ domain }: ChatPanelProps) {
         {messages.length === 0 ? (
           <div className="empty-state">
             <p>
-              Ask Nexus to analyze a contract, map compliance evidence, draft an
-              underwriting memo, debug engineering work, or research a topic.
+              {domain === "contract"
+                ? "Ingest a contract above, then ask Nexus to extract terms, score risk, build the renewal calendar, or draft a negotiation brief — without inventing clauses."
+                : "Ask Nexus to analyze a contract, map compliance evidence, draft an underwriting memo, debug engineering work, or research a topic."}
             </p>
             <p className="muted">
               High-stakes actions surface an Approve / Modify / Reject gate
@@ -269,4 +295,5 @@ export function ChatPanel({ domain }: ChatPanelProps) {
       <span className="sr-only">{messages.map(getText).join(" ")}</span>
     </section>
   );
-}
+},
+);
