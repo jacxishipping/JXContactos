@@ -12,8 +12,7 @@ import type {
   FrameworkId,
 } from "@/lib/compliance/types";
 import { writeMemory } from "@/lib/db/memories";
-
-const MODEL = process.env.AI_MODEL ?? "openai/gpt-4o-mini";
+import { getLanguageModel, requireAiProvider } from "@/lib/ai/provider";
 
 function mappingInstructions(framework: FrameworkId): string {
   const controls = listFrameworkControls(framework)
@@ -38,7 +37,7 @@ export async function mapEvidenceWithModel(
   sourceNotes: string,
 ): Promise<ComplianceMapping> {
   const result = await generateObject({
-    model: MODEL,
+    model: getLanguageModel(),
     schema: complianceMappingSchema,
     system: mappingInstructions(framework),
     prompt: `Map the following evidence notes to ${FRAMEWORK_LABELS[framework]} controls. Do not invent evidence.\n\n---\n${sourceNotes.slice(0, 120_000)}\n---`,
@@ -117,17 +116,7 @@ export async function analyzeAssessment(
     throw new Error("Assessment not found");
   }
 
-  const hasKey = Boolean(
-    process.env.AI_GATEWAY_API_KEY ||
-      process.env.OPENAI_API_KEY ||
-      process.env.VERCEL_OIDC_TOKEN,
-  );
-
-  if (!hasKey) {
-    throw new Error(
-      "AI provider key required for evidence mapping (set AI_GATEWAY_API_KEY). Gap/matrix/package/roadmap run only after a grounded mapping.",
-    );
-  }
+  requireAiProvider("evidence mapping");
 
   if (!sourceNotes.trim()) {
     throw new Error(

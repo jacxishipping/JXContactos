@@ -8,6 +8,7 @@ import { UnderwritingWorkspace } from "@/components/underwriting/underwriting-wo
 import { EngineeringWorkspace } from "@/components/engineering/engineering-workspace";
 import { ResearchWorkspace } from "@/components/research/research-workspace";
 import { DomainSwitcher } from "@/components/domain-switcher";
+import { AiSettings } from "@/components/ai-settings";
 import { MemoryPanel } from "@/components/memory-panel";
 import { DEFAULT_DOMAIN, type DomainId } from "@/lib/domains";
 
@@ -27,7 +28,10 @@ export default function HomePage() {
             <p className="brand-tag">Multi-domain digital employee</p>
           </div>
         </div>
-        <DomainSwitcher activeDomain={domain} onChange={setDomain} />
+        <div className="topbar-actions">
+          <DomainSwitcher activeDomain={domain} onChange={setDomain} />
+          <AiSettings />
+        </div>
       </header>
 
       <div className="domain-stage" key={domain}>

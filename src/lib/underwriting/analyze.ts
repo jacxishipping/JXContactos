@@ -15,8 +15,7 @@ import type {
   UnderwritingRecord,
 } from "@/lib/underwriting/types";
 import { writeMemory } from "@/lib/db/memories";
-
-const MODEL = process.env.AI_MODEL ?? "openai/gpt-4o-mini";
+import { getLanguageModel, requireAiProvider } from "@/lib/ai/provider";
 
 function intakeInstructions(productType: ProductType): string {
   const criteria = listScoringCriteria(productType)
@@ -44,7 +43,7 @@ export async function extractCaseDataWithModel(
   sourceNotes: string,
 ): Promise<UnderwritingCaseData> {
   const result = await generateObject({
-    model: MODEL,
+    model: getLanguageModel(),
     schema: underwritingCaseDataSchema,
     system: intakeInstructions(productType),
     prompt: `Structure the following ${PRODUCT_TYPE_LABELS[productType]} underwriting submission. Do not invent numbers.\n\n---\n${sourceNotes.slice(0, 120_000)}\n---`,
@@ -126,17 +125,7 @@ export async function analyzeCase(
     throw new Error("Case not found");
   }
 
-  const hasKey = Boolean(
-    process.env.AI_GATEWAY_API_KEY ||
-      process.env.OPENAI_API_KEY ||
-      process.env.VERCEL_OIDC_TOKEN,
-  );
-
-  if (!hasKey) {
-    throw new Error(
-      "AI provider key required for case structuring (set AI_GATEWAY_API_KEY). Red flags/memo/conditions/comparative run only after grounded case data.",
-    );
-  }
+  requireAiProvider("case structuring");
 
   if (!sourceNotes.trim()) {
     throw new Error(
