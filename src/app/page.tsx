@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ChatPanel, type ChatPanelHandle } from "@/components/chat-panel";
+import { ComplianceWorkspace } from "@/components/compliance/compliance-workspace";
 import { ContractWorkspace } from "@/components/contract/contract-workspace";
 import { DomainSwitcher } from "@/components/domain-switcher";
 import { MemoryPanel } from "@/components/memory-panel";
@@ -24,6 +25,14 @@ export default function HomePage() {
       {domain === "contract" ? (
         <div className="contract-shell">
           <ContractWorkspace
+            onAskAgent={(prompt) => chatRef.current?.sendPrompt(prompt)}
+          />
+        </div>
+      ) : null}
+
+      {domain === "compliance" ? (
+        <div className="contract-shell">
+          <ComplianceWorkspace
             onAskAgent={(prompt) => chatRef.current?.sendPrompt(prompt)}
           />
         </div>

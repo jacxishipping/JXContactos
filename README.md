@@ -6,7 +6,7 @@ Multi-domain AI agent SaaS for Contract Lifecycle, Compliance Evidence, Underwri
 
 - Next.js App Router + TypeScript + Tailwind CSS
 - Vercel AI SDK (`streamText` / `generateObject` + tools + `useChat`)
-- Postgres via Drizzle: unified `memories` (`domain` column) + dedicated `contracts` table for extracts / scorecards / calendars / briefs
+- Postgres via Drizzle: unified `memories` (`domain` column) + dedicated `contracts` and `compliance_assessments` tables
 - System prompt in `prompts/nexus-system-prompt.md` with per-request **Active Domain** + **User Context** injection
 
 ## Contract Lifecycle (default domain)
@@ -24,6 +24,22 @@ Agent tools (Contract domain): `ingestContractDocument`, `listIngestedContracts`
 
 Sample fixtures: `fixtures/sample-msa.txt`, `fixtures/sample-extraction.json`.
 
+## Compliance Evidence & Gap Analysis
+
+Control / evidence workspace (SOC 2 starter catalog; ISO 27001 / HIPAA / GDPR extensible):
+
+1. **Intake** — create a framework assessment + evidence notes
+2. **Mapping** — map evidence to controls with kinds, collection dates, population completeness, and OE status (never invented)
+3. **Control status matrix** — satisfied / partial / gap / unmapped across the catalog
+4. **Gap report** — stale evidence (>90 days), policy-only controls, incomplete populations, missing operating effectiveness
+5. **Evidence package summary** — readiness blockers (undated, stale, untested)
+6. **Remediation roadmap** — prioritized actions; each requires Approve / Modify / Reject
+7. **Human gate** — remediations use `proposeAction` → Approve / Modify / Reject
+
+Agent tools (Compliance domain): `createComplianceAssessment`, `listComplianceAssessments`, `listFrameworkControls`, `saveComplianceMapping`, `getComplianceAnalysis`, `recomputeComplianceArtifacts`, plus shared tools.
+
+Sample fixtures: `fixtures/sample-compliance-notes.txt`, `fixtures/sample-compliance-mapping.json`.
+
 ## Setup
 
 ```bash
@@ -37,7 +53,7 @@ cp .env.example .env.local
 | --- | --- | --- |
 | `AI_GATEWAY_API_KEY` | Yes (for chat / AI extract) | [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) API key |
 | `AI_MODEL` | No | Gateway model id (default `openai/gpt-4o-mini`) |
-| `DATABASE_URL` | No | Postgres URL. Without it, memories + contracts use in-process storage (dev-only) |
+| `DATABASE_URL` | No | Postgres URL. Without it, memories + contracts + assessments use in-process storage (dev-only) |
 
 ### Database
 
@@ -48,6 +64,7 @@ npm run db:push
 # Or run SQL migrations manually
 psql "$DATABASE_URL" -f drizzle/0000_init.sql
 psql "$DATABASE_URL" -f drizzle/0001_contracts.sql
+psql "$DATABASE_URL" -f drizzle/0002_compliance.sql
 ```
 
 ### Develop
@@ -58,24 +75,25 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
-Default active domain is **Contract Lifecycle**. Use the domain switcher to change sessions; chat history resets per domain switch. Memories and contracts stay scoped appropriately.
+Default active domain is **Contract Lifecycle**. Use the domain switcher for Compliance and other domains; chat history resets per domain switch. Memories and domain records stay scoped appropriately.
 
-### Verify contract logic
+### Verify domain logic
 
 ```bash
 npm run verify:contract
+npm run verify:compliance
 ```
 
-Applies the sample grounded extraction through risk / renewal / brief engines (no model call).
+Applies sample grounded fixtures through deterministic engines (no model call).
 
 ## Product behavior
 
 1. Dashboard switches domains (Contract / Compliance / Underwriting / Engineering / Research).
 2. Each chat request injects Active Domain + User Context into the Nexus system prompt.
-3. Contract workspace persists extracts in `contracts` (or in-memory fallback) and also writes domain memories.
+3. Contract workspace persists extracts in `contracts`; Compliance persists assessments in `compliance_assessments` (or in-memory fallback) and writes domain memories (`domain=contract` / `domain=compliance`).
 4. Shared tools: `saveMemory`, `recallMemories`, `proposeAction`, `createDeadlineAlert`.
 5. `proposeAction` requires human **Approve / Modify / Reject** before execution (`toolApproval: user-approval`).
-6. Accuracy: never invent contract terms; label assumptions and confidence.
+6. Accuracy: never invent contract terms or compliance evidence; label assumptions, gaps, and confidence.
 
 ## Scripts
 
@@ -85,13 +103,14 @@ Applies the sample grounded extraction through risk / renewal / brief engines (n
 | `npm run build` | Production build |
 | `npm run start` | Start production server |
 | `npm run verify:contract` | Deterministic contract artifact smoke test |
+| `npm run verify:compliance` | Deterministic compliance gap/matrix/package/roadmap smoke test |
 | `npm run db:push` | Push Drizzle schema to Postgres |
 | `npm run db:generate` | Generate migrations |
 | `npm run lint` | ESLint |
 
 ## Docs
 
-- Product feature notes: see project store doc `docs/contract-domain-features.md` (authored with this change set)
+- Product feature notes: project store `docs/contract-domain-features.md`, `docs/compliance-domain-features.md`
 - Base system prompt: `prompts/nexus-system-prompt.md`
 
 ## Deploy

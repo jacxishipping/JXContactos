@@ -13,6 +13,19 @@ import {
   updateContract,
 } from "@/lib/contract/store";
 import { applyExtraction } from "@/lib/contract/analyze";
+import { complianceMappingSchema, frameworkIdSchema } from "@/lib/compliance/schema";
+import { computeGapReport } from "@/lib/compliance/gap";
+import { buildControlStatusMatrix } from "@/lib/compliance/matrix";
+import { buildEvidencePackageSummary } from "@/lib/compliance/package";
+import { generateRemediationRoadmap } from "@/lib/compliance/roadmap";
+import {
+  createAssessment,
+  getAssessment,
+  listAssessments,
+  updateAssessment,
+} from "@/lib/compliance/store";
+import { applyMapping } from "@/lib/compliance/analyze";
+import { FRAMEWORK_LABELS, listFrameworkControls } from "@/lib/compliance/frameworks";
 
 function createSharedTools(domain: DomainId): ToolSet {
   return {
@@ -263,10 +276,198 @@ function createContractTools(): ToolSet {
   };
 }
 
+function createComplianceTools(): ToolSet {
+  return {
+    createComplianceAssessment: tool({
+      description:
+        "Create a compliance evidence assessment for a framework (soc2 default; iso27001, hipaa, gdpr supported). Does not invent evidence.",
+      inputSchema: z.object({
+        title: z.string().optional().describe("Optional assessment title"),
+        framework: frameworkIdSchema.default("soc2"),
+        notes: z
+          .string()
+          .optional()
+          .describe("Optional evidence notes / intake context"),
+      }),
+      execute: async ({ title, framework, notes }) => {
+        const assessment = await createAssessment({
+          title:
+            title?.trim() ||
+            `${FRAMEWORK_LABELS[framework]} assessment`,
+          framework,
+          notes: notes ?? null,
+        });
+        await writeMemory({
+          domain: "compliance",
+          kind: "entity",
+          content: `Created ${FRAMEWORK_LABELS[framework]} assessment "${assessment.title}" (${assessment.id})`,
+          metadata: {
+            assessmentId: assessment.id,
+            framework: assessment.framework,
+          },
+        });
+        return {
+          ok: true,
+          assessmentId: assessment.id,
+          title: assessment.title,
+          framework: assessment.framework,
+          status: assessment.status,
+          controlCatalogSize: listFrameworkControls(framework).length,
+        };
+      },
+    }),
+
+    listComplianceAssessments: tool({
+      description: "List recent compliance assessments and analysis status.",
+      inputSchema: z.object({
+        limit: z.number().int().min(1).max(20).default(10),
+      }),
+      execute: async ({ limit }) => {
+        const rows = await listAssessments("default", limit);
+        return {
+          count: rows.length,
+          assessments: rows.map((row) => ({
+            id: row.id,
+            title: row.title,
+            framework: row.framework,
+            status: row.status,
+            gapSeverity: row.gapReport?.overallSeverity ?? null,
+            createdAt: row.createdAt.toISOString(),
+          })),
+        };
+      },
+    }),
+
+    listFrameworkControls: tool({
+      description:
+        "List control catalog entries for a framework (SOC 2 starter set; other frameworks are extensible stubs).",
+      inputSchema: z.object({
+        framework: frameworkIdSchema.default("soc2"),
+      }),
+      execute: async ({ framework }) => {
+        const controls = listFrameworkControls(framework);
+        return {
+          framework,
+          label: FRAMEWORK_LABELS[framework],
+          count: controls.length,
+          controls,
+        };
+      },
+    }),
+
+    saveComplianceMapping: tool({
+      description:
+        "Persist a grounded evidence-to-control mapping. Never invent evidence, dates, or OE results — leave fields null/empty when unknown. Then deterministically computes gap report, status matrix, evidence package, and remediation roadmap.",
+      inputSchema: z.object({
+        assessmentId: z.string().uuid(),
+        mapping: complianceMappingSchema,
+      }),
+      execute: async ({ assessmentId, mapping }) => {
+        const updated = await applyMapping(assessmentId, mapping);
+        if (!updated) {
+          return { ok: false, error: "Assessment not found" };
+        }
+        return {
+          ok: true,
+          assessmentId: updated.id,
+          status: updated.status,
+          overallConfidence: updated.mapping?.overallConfidence,
+          gapSeverity: updated.gapReport?.overallSeverity,
+          gapScore: updated.gapReport?.score,
+          triggeredFlags: updated.gapReport?.flags
+            .filter((f) => f.triggered)
+            .map((f) => `${f.controlId}:${f.id}`),
+          matrixSummary: updated.statusMatrix?.summary,
+          packageReady: updated.evidencePackage?.readyCount,
+          remediationItems: updated.remediationRoadmap?.items.length ?? 0,
+          gaps: updated.mapping?.gaps ?? [],
+        };
+      },
+    }),
+
+    getComplianceAnalysis: tool({
+      description:
+        "Retrieve stored mapping, gap report, control status matrix, evidence package summary, and remediation roadmap.",
+      inputSchema: z.object({
+        assessmentId: z.string().uuid(),
+      }),
+      execute: async ({ assessmentId }) => {
+        const assessment = await getAssessment(assessmentId);
+        if (!assessment) return { ok: false, error: "Assessment not found" };
+        return {
+          ok: true,
+          id: assessment.id,
+          title: assessment.title,
+          framework: assessment.framework,
+          status: assessment.status,
+          mapping: assessment.mapping,
+          gapReport: assessment.gapReport,
+          statusMatrix: assessment.statusMatrix,
+          evidencePackage: assessment.evidencePackage,
+          remediationRoadmap: assessment.remediationRoadmap,
+        };
+      },
+    }),
+
+    recomputeComplianceArtifacts: tool({
+      description:
+        "Recompute gap report, status matrix, evidence package, and remediation roadmap from the stored mapping (deterministic; no invention).",
+      inputSchema: z.object({
+        assessmentId: z.string().uuid(),
+      }),
+      execute: async ({ assessmentId }) => {
+        const assessment = await getAssessment(assessmentId);
+        if (!assessment) return { ok: false, error: "Assessment not found" };
+        if (!assessment.mapping) {
+          return {
+            ok: false,
+            error: "No mapping stored — run saveComplianceMapping first",
+          };
+        }
+
+        const gapReport = computeGapReport(assessment.mapping);
+        const statusMatrix = buildControlStatusMatrix(
+          assessment.mapping,
+          gapReport,
+        );
+        const evidencePackage = buildEvidencePackageSummary(
+          assessment.mapping,
+          assessment.title,
+        );
+        const remediationRoadmap = generateRemediationRoadmap(
+          assessment.mapping,
+          gapReport,
+          assessment.title,
+        );
+
+        const updated = await updateAssessment(assessmentId, {
+          gapReport,
+          statusMatrix,
+          evidencePackage,
+          remediationRoadmap,
+          status: "analyzed",
+        });
+
+        return {
+          ok: true,
+          assessmentId,
+          gapSeverity: updated?.gapReport?.overallSeverity,
+          matrixSummary: updated?.statusMatrix?.summary,
+          packageReady: updated?.evidencePackage?.readyCount,
+          remediationItems: updated?.remediationRoadmap?.items.length,
+        };
+      },
+    }),
+  };
+}
+
 export function createNexusTools(domain: DomainId): ToolSet {
   const shared = createSharedTools(domain);
   if (domain === "contract") {
     return { ...shared, ...createContractTools() };
+  }
+  if (domain === "compliance") {
+    return { ...shared, ...createComplianceTools() };
   }
   return shared;
 }

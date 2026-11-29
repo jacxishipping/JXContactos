@@ -1,0 +1,120 @@
+{
+  "framework": "soc2",
+  "overallConfidence": "medium",
+  "gaps": [
+    "CC1.1 — no evidence provided",
+    "CC2.1 — no evidence provided",
+    "CC3.1 — no evidence provided",
+    "CC5.1 — no evidence provided",
+    "CC7.1 — no evidence provided",
+    "CC7.2 — no evidence provided",
+    "CC9.1 — no evidence provided",
+    "CC6.1 — policy-only; no operating effectiveness testing",
+    "CC6.2 — incomplete population; OE not tested; stale collection date"
+  ],
+  "notes": [
+    "Mapping grounded only in sample-compliance-notes.txt",
+    "Undated or unstated OE left null — never invented"
+  ],
+  "controls": [
+    {
+      "controlId": "CC6.1",
+      "controlLabel": "Logical and physical access controls",
+      "confidence": "medium",
+      "designNotes": "Policy document present; no operating evidence in inventory.",
+      "notes": ["Policy-only control in current package"],
+      "evidence": [
+        {
+          "id": "ev-cc61-policy",
+          "title": "Access Control Policy v3",
+          "description": "Policy library entry for logical access",
+          "kind": "policy",
+          "collectedAt": "2025-01-10",
+          "populationComplete": null,
+          "operatingEffectiveness": null,
+          "sourceNote": "Access Control Policy v3 — policy library index",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "controlId": "CC6.2",
+      "controlLabel": "Access provisioning",
+      "confidence": "low",
+      "designNotes": "Population export exists but is incomplete and untested.",
+      "notes": ["populationComplete=false per source notes"],
+      "evidence": [
+        {
+          "id": "ev-cc62-pop",
+          "title": "Q1 user access provisioning population export",
+          "description": "HRIS export covers IT dept only",
+          "kind": "population",
+          "collectedAt": "2025-06-01",
+          "populationComplete": false,
+          "operatingEffectiveness": "not_tested",
+          "sourceNote": "HRIS export ticket #4412 — IT dept only, not full workforce",
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "controlId": "CC6.3",
+      "controlLabel": "Access removal / modification",
+      "confidence": "high",
+      "designNotes": "Fresh log sample with tested OE.",
+      "notes": [],
+      "evidence": [
+        {
+          "id": "ev-cc63-log",
+          "title": "Terminated user access review sample",
+          "description": "SIEM export joined to ticketing for sampled month",
+          "kind": "log",
+          "collectedAt": "2026-08-15",
+          "populationComplete": true,
+          "operatingEffectiveness": "tested",
+          "sourceNote": "SIEM export + ticketing join for terminated user access review",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "controlId": "CC7.1",
+      "controlLabel": "Detection of security events",
+      "confidence": "low",
+      "designNotes": null,
+      "notes": ["No evidence in inventory"],
+      "evidence": []
+    },
+    {
+      "controlId": "CC8.1",
+      "controlLabel": "Change management",
+      "confidence": "medium",
+      "designNotes": "Policy plus operating sample both present.",
+      "notes": [],
+      "evidence": [
+        {
+          "id": "ev-cc81-policy",
+          "title": "Change Management Policy",
+          "description": null,
+          "kind": "policy",
+          "collectedAt": "2026-09-01",
+          "populationComplete": null,
+          "operatingEffectiveness": null,
+          "sourceNote": "Change Management Policy",
+          "confidence": "high"
+        },
+        {
+          "id": "ev-cc81-log",
+          "title": "September production change tickets sample",
+          "description": null,
+          "kind": "log",
+          "collectedAt": "2026-09-20",
+          "populationComplete": true,
+          "operatingEffectiveness": "tested",
+          "sourceNote": "September production change tickets sample",
+          "confidence": "high"
+        }
+      ]
+    }
+  ]
+}

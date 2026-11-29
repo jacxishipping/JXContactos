@@ -117,6 +117,21 @@ export async function formatUserContext(
     }
   }
 
+  if (domain === "compliance") {
+    const { listAssessments, summarizeAssessmentForContext } = await import(
+      "@/lib/compliance/store"
+    );
+    const assessments = await listAssessments(userId, 5);
+    if (assessments.length > 0) {
+      sections.push(
+        "Recent compliance assessments:",
+        ...assessments.map(
+          (a, index) => `${index + 1}. ${summarizeAssessmentForContext(a)}`,
+        ),
+      );
+    }
+  }
+
   if (rows.length === 0 && sections.length === 0) {
     return "No stored memory for this domain yet.";
   }
