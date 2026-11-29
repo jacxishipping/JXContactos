@@ -9,6 +9,7 @@
     "lint": "eslint",
     "verify:contract": "npx --yes tsx scripts/verify-contract-logic.ts",
     "verify:compliance": "npx --yes tsx scripts/verify-compliance-logic.ts",
+    "verify:underwriting": "npx --yes tsx scripts/verify-underwriting-logic.ts",
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio"

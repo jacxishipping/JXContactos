@@ -1,0 +1,174 @@
+{
+  "productType": "equipment_finance",
+  "applicantName": "Acme Packaging LLC",
+  "requestedAmount": 850000,
+  "currency": "USD",
+  "overallConfidence": "medium",
+  "gaps": [
+    "Audited prior-year financial statements not provided",
+    "Personal guaranty status not provided",
+    "No concentration threshold stated in the package"
+  ],
+  "notes": [
+    "Structured only from sample-underwriting-case.txt",
+    "Missing fields left missing — never invented",
+    "Policy exception for LTV explicitly noted in source"
+  ],
+  "dataPoints": [
+    {
+      "id": "dp-revenue",
+      "key": "revenue",
+      "label": "TTM revenue",
+      "value": 4200000,
+      "unit": "USD",
+      "missing": false,
+      "evidence": "Trailing twelve-month revenue: USD 4,200,000",
+      "confidence": "high",
+      "threshold": null,
+      "policyException": false
+    },
+    {
+      "id": "dp-ebitda",
+      "key": "ebitda",
+      "label": "EBITDA",
+      "value": 620000,
+      "unit": "USD",
+      "missing": false,
+      "evidence": "EBITDA: USD 620,000",
+      "confidence": "high",
+      "threshold": null,
+      "policyException": false
+    },
+    {
+      "id": "dp-dscr",
+      "key": "dscr",
+      "label": "Debt service coverage ratio",
+      "value": 1.15,
+      "unit": null,
+      "missing": false,
+      "evidence": "DSCR (stated in package): 1.15",
+      "confidence": "high",
+      "threshold": 1.25,
+      "policyException": false
+    },
+    {
+      "id": "dp-ltv",
+      "key": "ltv",
+      "label": "Loan-to-value",
+      "value": 85,
+      "unit": "%",
+      "missing": false,
+      "evidence": "Computed LTV from invoice and request: 85% (850,000 / 1,000,000)",
+      "confidence": "high",
+      "threshold": 80,
+      "policyException": true
+    },
+    {
+      "id": "dp-equipment",
+      "key": "equipment_value",
+      "label": "Equipment / invoice value",
+      "value": 1000000,
+      "unit": "USD",
+      "missing": false,
+      "evidence": "Invoice / equipment value: USD 1,000,000",
+      "confidence": "high",
+      "threshold": null,
+      "policyException": false
+    },
+    {
+      "id": "dp-down",
+      "key": "down_payment",
+      "label": "Down payment",
+      "value": 150000,
+      "unit": "USD",
+      "missing": false,
+      "evidence": "Down payment: USD 150,000",
+      "confidence": "high",
+      "threshold": null,
+      "policyException": false
+    },
+    {
+      "id": "dp-concentration",
+      "key": "concentration_pct",
+      "label": "Top customer concentration",
+      "value": 38,
+      "unit": "%",
+      "missing": false,
+      "evidence": "Top customer share of revenue: 38%",
+      "confidence": "high",
+      "threshold": null,
+      "policyException": false
+    },
+    {
+      "id": "dp-audit",
+      "key": "audited_financials",
+      "label": "Audited prior-year financials",
+      "value": null,
+      "unit": null,
+      "missing": true,
+      "evidence": null,
+      "confidence": null,
+      "threshold": null,
+      "policyException": false
+    },
+    {
+      "id": "dp-guaranty",
+      "key": "personal_guaranty",
+      "label": "Personal guaranty status",
+      "value": null,
+      "unit": null,
+      "missing": true,
+      "evidence": null,
+      "confidence": null,
+      "threshold": null,
+      "policyException": false
+    }
+  ],
+  "scoringCriteria": [
+    {
+      "id": "data_completeness",
+      "label": "Data completeness",
+      "weight": 1.5,
+      "score": 5,
+      "maxScore": 10,
+      "rationale": "Two required items missing (audited financials, personal guaranty); other package fields present.",
+      "groundedIn": ["audited_financials", "personal_guaranty", "revenue", "dscr", "ltv"]
+    },
+    {
+      "id": "policy_fit",
+      "label": "Policy fit",
+      "weight": 1.5,
+      "score": 3,
+      "maxScore": 10,
+      "rationale": "LTV 85% exceeds 80% guideline with explicit policy exception request.",
+      "groundedIn": ["ltv"]
+    },
+    {
+      "id": "collateral",
+      "label": "Collateral / LTV",
+      "weight": 2,
+      "score": 4,
+      "maxScore": 10,
+      "rationale": "Equipment value 1,000,000 supports request but LTV above guideline.",
+      "groundedIn": ["ltv", "equipment_value", "down_payment"]
+    },
+    {
+      "id": "cash_flow",
+      "label": "Cash flow / DSCR",
+      "weight": 1.5,
+      "score": 4,
+      "maxScore": 10,
+      "rationale": "DSCR 1.15 below stated minimum guideline 1.25; revenue and EBITDA provided.",
+      "groundedIn": ["dscr", "revenue", "ebitda"]
+    },
+    {
+      "id": "concentration",
+      "label": "Vendor / asset concentration",
+      "weight": 1.5,
+      "score": 4,
+      "maxScore": 10,
+      "rationale": "Top customer 38% of revenue; no package threshold — scored from stated concentration only.",
+      "groundedIn": ["concentration_pct"]
+    }
+  ]
+}

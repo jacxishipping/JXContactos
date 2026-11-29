@@ -26,6 +26,25 @@ import {
 } from "@/lib/compliance/store";
 import { applyMapping } from "@/lib/compliance/analyze";
 import { FRAMEWORK_LABELS, listFrameworkControls } from "@/lib/compliance/frameworks";
+import {
+  underwritingCaseDataSchema,
+  productTypeSchema,
+} from "@/lib/underwriting/schema";
+import { computeRedFlags } from "@/lib/underwriting/redflags";
+import { generateDecisionMemo } from "@/lib/underwriting/memo";
+import { generateConditions } from "@/lib/underwriting/conditions";
+import { buildComparativeAnalysis } from "@/lib/underwriting/comparative";
+import {
+  createCase,
+  getCase,
+  listCases,
+  updateCase,
+} from "@/lib/underwriting/store";
+import { applyCaseData } from "@/lib/underwriting/analyze";
+import {
+  PRODUCT_TYPE_LABELS,
+  listScoringCriteria,
+} from "@/lib/underwriting/criteria";
 
 function createSharedTools(domain: DomainId): ToolSet {
   return {
@@ -461,6 +480,196 @@ function createComplianceTools(): ToolSet {
   };
 }
 
+function createUnderwritingTools(): ToolSet {
+  return {
+    createUnderwritingCase: tool({
+      description:
+        "Create an underwriting case for finance, insurance, credit, or equipment finance. Does not invent financials.",
+      inputSchema: z.object({
+        title: z.string().optional().describe("Optional case title"),
+        productType: productTypeSchema.default("finance"),
+        notes: z
+          .string()
+          .optional()
+          .describe("Optional intake notes / submission context"),
+      }),
+      execute: async ({ title, productType, notes }) => {
+        const record = await createCase({
+          title:
+            title?.trim() ||
+            `${PRODUCT_TYPE_LABELS[productType]} case`,
+          productType,
+          notes: notes ?? null,
+        });
+        await writeMemory({
+          domain: "underwriting",
+          kind: "entity",
+          content: `Created ${PRODUCT_TYPE_LABELS[productType]} case "${record.title}" (${record.id})`,
+          metadata: {
+            caseId: record.id,
+            productType: record.productType,
+          },
+        });
+        return {
+          ok: true,
+          caseId: record.id,
+          title: record.title,
+          productType: record.productType,
+          status: record.status,
+          scoringCatalogSize: listScoringCriteria(productType).length,
+        };
+      },
+    }),
+
+    listUnderwritingCases: tool({
+      description: "List recent underwriting cases and decision status.",
+      inputSchema: z.object({
+        limit: z.number().int().min(1).max(20).default(10),
+      }),
+      execute: async ({ limit }) => {
+        const rows = await listCases("default", limit);
+        return {
+          count: rows.length,
+          cases: rows.map((row) => ({
+            id: row.id,
+            title: row.title,
+            productType: row.productType,
+            status: row.status,
+            recommendation: row.decisionMemo?.recommendation ?? null,
+            riskRating: row.decisionMemo?.riskRating ?? null,
+            createdAt: row.createdAt.toISOString(),
+          })),
+        };
+      },
+    }),
+
+    listScoringCriteria: tool({
+      description:
+        "List scoring criteria catalog entries for a product type (finance, insurance, credit, equipment_finance).",
+      inputSchema: z.object({
+        productType: productTypeSchema.default("finance"),
+      }),
+      execute: async ({ productType }) => {
+        const criteria = listScoringCriteria(productType);
+        return {
+          productType,
+          label: PRODUCT_TYPE_LABELS[productType],
+          count: criteria.length,
+          criteria,
+        };
+      },
+    }),
+
+    saveUnderwritingCaseData: tool({
+      description:
+        "Persist grounded structured data points and scoring criteria. Never invent numbers — mark missing fields. Then deterministically computes red flags, decision memo, conditions, and comparative analysis.",
+      inputSchema: z.object({
+        caseId: z.string().uuid(),
+        caseData: underwritingCaseDataSchema,
+      }),
+      execute: async ({ caseId, caseData }) => {
+        const updated = await applyCaseData(caseId, caseData);
+        if (!updated) {
+          return { ok: false, error: "Case not found" };
+        }
+        return {
+          ok: true,
+          caseId: updated.id,
+          status: updated.status,
+          overallConfidence: updated.caseData?.overallConfidence,
+          recommendation: updated.decisionMemo?.recommendation,
+          riskRating: updated.decisionMemo?.riskRating,
+          redFlagScore: updated.redFlags?.score,
+          triggeredFlags: updated.redFlags?.flags
+            .filter((f) => f.triggered)
+            .map((f) => f.id),
+          conditionsCount: updated.conditions?.items.length ?? 0,
+          comparativeCount: updated.comparativeAnalysis?.items.length ?? 0,
+          gaps: updated.caseData?.gaps ?? [],
+        };
+      },
+    }),
+
+    getUnderwritingAnalysis: tool({
+      description:
+        "Retrieve stored case data, red flags, decision memo, conditions, and comparative analysis.",
+      inputSchema: z.object({
+        caseId: z.string().uuid(),
+      }),
+      execute: async ({ caseId }) => {
+        const record = await getCase(caseId);
+        if (!record) return { ok: false, error: "Case not found" };
+        return {
+          ok: true,
+          id: record.id,
+          title: record.title,
+          productType: record.productType,
+          status: record.status,
+          caseData: record.caseData,
+          redFlags: record.redFlags,
+          decisionMemo: record.decisionMemo,
+          conditions: record.conditions,
+          comparativeAnalysis: record.comparativeAnalysis,
+        };
+      },
+    }),
+
+    recomputeUnderwritingArtifacts: tool({
+      description:
+        "Recompute red flags, decision memo, conditions, and comparative analysis from stored case data (deterministic; no invention).",
+      inputSchema: z.object({
+        caseId: z.string().uuid(),
+      }),
+      execute: async ({ caseId }) => {
+        const record = await getCase(caseId);
+        if (!record) return { ok: false, error: "Case not found" };
+        if (!record.caseData) {
+          return {
+            ok: false,
+            error: "No case data stored — run saveUnderwritingCaseData first",
+          };
+        }
+
+        const redFlags = computeRedFlags(record.caseData);
+        const decisionMemo = generateDecisionMemo(
+          record.caseData,
+          redFlags,
+          record.title,
+        );
+        const conditions = generateConditions(
+          record.caseData,
+          redFlags,
+          decisionMemo,
+          record.title,
+        );
+        const comparativeAnalysis = buildComparativeAnalysis(
+          record.caseData,
+          record.title,
+        );
+
+        const updated = await updateCase(caseId, {
+          redFlags,
+          decisionMemo,
+          conditions,
+          comparativeAnalysis,
+          status: "pending_decision",
+        });
+
+        return {
+          ok: true,
+          caseId,
+          recommendation: updated?.decisionMemo?.recommendation,
+          riskRating: updated?.decisionMemo?.riskRating,
+          triggeredFlags: updated?.redFlags?.flags
+            .filter((f) => f.triggered)
+            .map((f) => f.id),
+          conditionsCount: updated?.conditions?.items.length,
+        };
+      },
+    }),
+  };
+}
+
 export function createNexusTools(domain: DomainId): ToolSet {
   const shared = createSharedTools(domain);
   if (domain === "contract") {
@@ -468,6 +677,9 @@ export function createNexusTools(domain: DomainId): ToolSet {
   }
   if (domain === "compliance") {
     return { ...shared, ...createComplianceTools() };
+  }
+  if (domain === "underwriting") {
+    return { ...shared, ...createUnderwritingTools() };
   }
   return shared;
 }
