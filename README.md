@@ -148,6 +148,8 @@ Applies sample grounded fixtures through deterministic engines (no model call).
 
 ## Docs
 
+- Roadmap (domain status + next): [`ROADMAP.md`](./ROADMAP.md)
+- Agent guidance: [`AGENTS.md`](./AGENTS.md)
 - Product feature notes: project store `docs/contract-domain-features.md`, `docs/compliance-domain-features.md`, `docs/underwriting-domain-features.md`, `docs/engineering-domain-features.md`
 - Base system prompt: `prompts/nexus-system-prompt.md`
 
