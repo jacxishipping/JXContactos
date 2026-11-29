@@ -26,6 +26,13 @@ import type {
   RedFlagReport,
   UnderwritingCaseData,
 } from "@/lib/underwriting/types";
+import type {
+  ArchitectureNotes,
+  EngQualityReport,
+  FixPlan,
+  IssueBrief,
+  PrDraft,
+} from "@/lib/engineering/types";
 
 export const memories = pgTable("memories", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -119,3 +126,30 @@ export type NewComplianceAssessment =
   typeof complianceAssessments.$inferInsert;
 export type UnderwritingCaseRow = typeof underwritingCases.$inferSelect;
 export type NewUnderwritingCase = typeof underwritingCases.$inferInsert;
+
+export const engineeringBriefs = pgTable("engineering_briefs", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: varchar("user_id", { length: 128 }).notNull().default("default"),
+  title: varchar("title", { length: 512 }).notNull(),
+  stackFocus: varchar("stack_focus", { length: 64 })
+    .notNull()
+    .default("general"),
+  notes: text("notes"),
+  issueBrief: jsonb("issue_brief").$type<IssueBrief | null>(),
+  architectureNotes: jsonb("architecture_notes").$type<
+    ArchitectureNotes | null
+  >(),
+  fixPlan: jsonb("fix_plan").$type<FixPlan | null>(),
+  prDraft: jsonb("pr_draft").$type<PrDraft | null>(),
+  qualityReport: jsonb("quality_report").$type<EngQualityReport | null>(),
+  status: varchar("status", { length: 32 }).notNull().default("draft"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export type EngineeringBriefRow = typeof engineeringBriefs.$inferSelect;
+export type NewEngineeringBrief = typeof engineeringBriefs.$inferInsert;

@@ -1,0 +1,75 @@
+{
+  "stackFocus": "nextjs",
+  "summary": "Hydration mismatch on /dashboard after production deploy",
+  "symptoms": [
+    "Browser console: Hydration failed because the server rendered HTML didn't match the client",
+    "Only /dashboard affected; marketing pages fine",
+    "Started after yesterday's production deploy"
+  ],
+  "reproductionSteps": [],
+  "expectedBehavior": "No hydration warning; dashboard matches SSR HTML",
+  "actualBehavior": "Client tree differs from server HTML around the Last synced timestamp",
+  "environment": [
+    {
+      "id": "env-next",
+      "key": "next_version",
+      "value": "15.1.0",
+      "missing": false,
+      "evidence": "next_version: 15.1.0 (stated in package.json snippet)",
+      "confidence": "high"
+    },
+    {
+      "id": "env-deploy",
+      "key": "deploy_target",
+      "value": "Vercel production",
+      "missing": false,
+      "evidence": "deploy_target: Vercel production",
+      "confidence": "high"
+    },
+    {
+      "id": "env-node",
+      "key": "node",
+      "value": null,
+      "missing": true,
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "id": "env-runtime",
+      "key": "runtime",
+      "value": null,
+      "missing": true,
+      "evidence": null,
+      "confidence": null
+    },
+    {
+      "id": "env-compiler",
+      "key": "react_compiler",
+      "value": null,
+      "missing": true,
+      "evidence": null,
+      "confidence": null
+    }
+  ],
+  "constraints": [
+    "Prefer a minimal fix; no breaking API changes",
+    "Production deploy is high-stakes — needs human approval before merge"
+  ],
+  "relevantFiles": [
+    "src/app/dashboard/page.tsx",
+    "src/components/last-synced.tsx"
+  ],
+  "overallConfidence": "low",
+  "gaps": [
+    "Exact client vs server HTML diff not provided",
+    "React Compiler on/off unknown",
+    "undocumented assumption about cache headers",
+    "Reproduction steps incomplete — CI logs not attached"
+  ],
+  "notes": [
+    "Structured only from sample-engineering-issue.txt",
+    "Maybe related to Date.now() in last-synced — labeled as guess, not confirmed",
+    "Probably uses undocumented Next.js cache behavior — speculative, not verified in docs",
+    "Missing fields left missing — never invented framework behavior"
+  ]
+}

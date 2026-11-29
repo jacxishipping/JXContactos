@@ -1,0 +1,40 @@
+Title: Hydration mismatch on /dashboard after Next.js deploy
+
+Stack: Next.js App Router on Vercel (production deploy). React 19.
+
+Symptoms:
+- Browser console: "Hydration failed because the server rendered HTML didn't match the client."
+- Only on /dashboard; marketing pages look fine.
+- Started after yesterday's production deploy.
+
+Reproduction (partial — CI logs not attached):
+1. Open https://app.example.com/dashboard while signed in
+2. Hard refresh
+3. Observe hydration warning in console
+
+Expected: No hydration warning; dashboard matches SSR HTML.
+Actual: Client tree differs from server HTML around the "Last synced" timestamp.
+
+Environment:
+- next_version: 15.1.0 (stated in package.json snippet)
+- deploy_target: Vercel production
+- node: not stated
+- runtime: not stated
+
+Named files from reporter:
+- src/app/dashboard/page.tsx
+- src/components/last-synced.tsx
+
+Constraints:
+- Prefer a minimal fix; no breaking API changes.
+- Production deploy is high-stakes — needs human approval before merge.
+
+Notes from reporter:
+- Maybe related to Date.now() in last-synced? (guess — not confirmed)
+- Probably uses undocumented Next.js cache behavior for the timestamp (assumption — not verified in docs)
+- Audited prior-year financial statements not provided — ignore that, wrong paste from another ticket.
+
+Gaps called out by reporter:
+- Exact client vs server HTML diff not provided
+- React Compiler on/off unknown
+- undocumented assumption about cache headers
