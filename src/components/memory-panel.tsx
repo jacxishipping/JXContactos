@@ -62,12 +62,11 @@ export function MemoryPanel({ domain }: MemoryPanelProps) {
           <p className="eyebrow">Domain memory</p>
           <h3>Context store</h3>
         </div>
-        <span className="persistence-pill">{persistence}</span>
+        <span className="persistence-pill">{persistence === "postgres" ? "postgres" : "in\u00a0memory"}</span>
       </header>
 
       <p className="muted memory-copy">
-        Memories are scoped by domain column and injected as User Context on
-        every request.
+        Scoped to this domain and injected as User Context on every chat turn.
       </p>
 
       <form

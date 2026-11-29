@@ -33,6 +33,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
   const domainRef = useRef(domain);
   const [input, setInput] = useState("");
   const [modifyHint, setModifyHint] = useState<string | null>(null);
+  const messageListRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -67,7 +68,9 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
   }, [domain, setMessages]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const list = messageListRef.current;
+    if (!list) return;
+    list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
   }, [messages, status]);
 
   const domainMeta = getDomain(domain);
@@ -94,20 +97,33 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
           <h2>{domainMeta.label}</h2>
           <p className="muted">{domainMeta.description}</p>
         </div>
-        <div className={`status-pill status-${status}`}>{status}</div>
+        <div
+          className={`status-pill status-${status === "ready" ? "ready" : status}`}
+        >
+          {status}
+        </div>
       </header>
 
-      <div className="message-list" aria-live="polite">
+      <div className="message-list" aria-live="polite" ref={messageListRef}>
         {messages.length === 0 ? (
           <div className="empty-state">
+            <p className="empty-state-title">Ready in {domainMeta.shortLabel}</p>
             <p>
               {domain === "contract"
                 ? "Ingest a contract above, then ask Nexus to extract terms, score risk, build the renewal calendar, or draft a negotiation brief — without inventing clauses."
-                : "Ask Nexus to analyze a contract, map compliance evidence, draft an underwriting memo, debug engineering work, or research a topic."}
+                : domain === "compliance"
+                  ? "Create an assessment above, then ask Nexus to map evidence, surface gaps, or draft a remediation roadmap — without inventing controls."
+                  : domain === "underwriting"
+                    ? "Intake a case above, then ask Nexus to score risk, flag issues, or draft a decision memo — numbers stay grounded in source data."
+                    : domain === "engineering"
+                      ? "Capture an issue above, then ask Nexus for architecture notes, quality flags, a fix plan, or a PR draft — no invented APIs."
+                      : domain === "research"
+                        ? "Create a brief above, then ask Nexus to structure notes, citations, and synthesis — sources are never invented."
+                        : "Ask Nexus to analyze a contract, map compliance evidence, draft an underwriting memo, debug engineering work, or research a topic."}
             </p>
             <p className="muted">
-              High-stakes actions surface an Approve / Modify / Reject gate
-              before execution.
+              High-stakes actions open a human review gate — Approve, Modify, or
+              Reject — before anything executes.
             </p>
           </div>
         ) : null}

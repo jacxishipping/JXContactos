@@ -27,7 +27,7 @@ export function ReviewGate({
   const [notes, setNotes] = useState("");
 
   return (
-    <div className="review-gate">
+    <div className="review-gate" role="region" aria-label="Human review gate">
       <div className="review-gate-header">
         <p className="review-eyebrow">Human review gate</p>
         <h3>{title}</h3>
@@ -44,7 +44,10 @@ export function ReviewGate({
         </div>
       </dl>
       {requestReason ? (
-        <p className="review-reason">{requestReason}</p>
+        <p className="review-reason">
+          <strong>Why review: </strong>
+          {requestReason}
+        </p>
       ) : null}
 
       {mode === "idle" ? (

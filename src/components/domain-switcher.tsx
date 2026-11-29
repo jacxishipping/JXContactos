@@ -23,6 +23,7 @@ export function DomainSwitcher({
             type="button"
             role="tab"
             aria-selected={active}
+            aria-controls={`domain-panel-${domain.id}`}
             disabled={disabled}
             className={active ? "domain-tab is-active" : "domain-tab"}
             onClick={() => onChange(domain.id)}

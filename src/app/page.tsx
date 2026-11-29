@@ -19,51 +19,48 @@ export default function HomePage() {
     <div className="shell">
       <header className="topbar">
         <div className="brand-block">
-          <p className="brand">Nexus</p>
-          <p className="brand-tag">Multi-domain digital employee</p>
+          <div className="brand-mark" aria-hidden="true">
+            N
+          </div>
+          <div className="brand-copy">
+            <p className="brand">Nexus</p>
+            <p className="brand-tag">Multi-domain digital employee</p>
+          </div>
         </div>
         <DomainSwitcher activeDomain={domain} onChange={setDomain} />
       </header>
 
-      {domain === "contract" ? (
-        <div className="contract-shell">
+      <div className="domain-stage" key={domain}>
+        {domain === "contract" ? (
           <ContractWorkspace
             onAskAgent={(prompt) => chatRef.current?.sendPrompt(prompt)}
           />
-        </div>
-      ) : null}
+        ) : null}
 
-      {domain === "compliance" ? (
-        <div className="contract-shell">
+        {domain === "compliance" ? (
           <ComplianceWorkspace
             onAskAgent={(prompt) => chatRef.current?.sendPrompt(prompt)}
           />
-        </div>
-      ) : null}
+        ) : null}
 
-      {domain === "underwriting" ? (
-        <div className="contract-shell">
+        {domain === "underwriting" ? (
           <UnderwritingWorkspace
             onAskAgent={(prompt) => chatRef.current?.sendPrompt(prompt)}
           />
-        </div>
-      ) : null}
+        ) : null}
 
-      {domain === "engineering" ? (
-        <div className="contract-shell">
+        {domain === "engineering" ? (
           <EngineeringWorkspace
             onAskAgent={(prompt) => chatRef.current?.sendPrompt(prompt)}
           />
-        </div>
-      ) : null}
+        ) : null}
 
-      {domain === "research" ? (
-        <div className="contract-shell">
+        {domain === "research" ? (
           <ResearchWorkspace
             onAskAgent={(prompt) => chatRef.current?.sendPrompt(prompt)}
           />
-        </div>
-      ) : null}
+        ) : null}
+      </div>
 
       <main className="workspace">
         <ChatPanel ref={chatRef} domain={domain} />
