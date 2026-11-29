@@ -1,0 +1,113 @@
+import { desc, eq, and } from "drizzle-orm";
+import { getDb, hasDatabase } from "@/lib/db";
+import { memories, type Memory, type NewMemory } from "@/lib/db/schema";
+import type { DomainId } from "@/lib/domains";
+
+type MemoryRecord = {
+  id: string;
+  userId: string;
+  domain: string;
+  kind: string;
+  content: string;
+  metadata: Record<string, unknown>;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+const memoryStore = new Map<string, MemoryRecord>();
+
+function toRecord(row: Memory): MemoryRecord {
+  return {
+    id: row.id,
+    userId: row.userId,
+    domain: row.domain,
+    kind: row.kind,
+    content: row.content,
+    metadata: (row.metadata as Record<string, unknown>) ?? {},
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  };
+}
+
+function createLocalId() {
+  return crypto.randomUUID();
+}
+
+export async function listMemories(
+  domain: DomainId,
+  userId = "default",
+  limit = 20,
+): Promise<MemoryRecord[]> {
+  if (!hasDatabase()) {
+    return [...memoryStore.values()]
+      .filter((m) => m.domain === domain && m.userId === userId)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, limit);
+  }
+
+  const db = getDb();
+  const rows = await db
+    .select()
+    .from(memories)
+    .where(and(eq(memories.domain, domain), eq(memories.userId, userId)))
+    .orderBy(desc(memories.createdAt))
+    .limit(limit);
+
+  return rows.map(toRecord);
+}
+
+export async function writeMemory(input: {
+  domain: DomainId;
+  content: string;
+  kind?: string;
+  userId?: string;
+  metadata?: Record<string, unknown>;
+}): Promise<MemoryRecord> {
+  const userId = input.userId ?? "default";
+  const kind = input.kind ?? "note";
+  const now = new Date();
+
+  if (!hasDatabase()) {
+    const record: MemoryRecord = {
+      id: createLocalId(),
+      userId,
+      domain: input.domain,
+      kind,
+      content: input.content,
+      metadata: input.metadata ?? {},
+      createdAt: now,
+      updatedAt: now,
+    };
+    memoryStore.set(record.id, record);
+    return record;
+  }
+
+  const db = getDb();
+  const values: NewMemory = {
+    userId,
+    domain: input.domain,
+    kind,
+    content: input.content,
+    metadata: input.metadata ?? {},
+  };
+
+  const [row] = await db.insert(memories).values(values).returning();
+  return toRecord(row);
+}
+
+export async function formatUserContext(
+  domain: DomainId,
+  userId = "default",
+): Promise<string> {
+  const rows = await listMemories(domain, userId, 12);
+  if (rows.length === 0) {
+    return "No stored memory for this domain yet.";
+  }
+
+  return rows
+    .map(
+      (row, index) =>
+        `${index + 1}. [${row.kind}] ${row.content} (${row.createdAt.toISOString()})`,
+    )
+    .join("\n");
+}
