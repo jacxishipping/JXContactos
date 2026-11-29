@@ -170,7 +170,7 @@ export function ResearchWorkspace({ onAskAgent }: Props) {
             sources; recommendations stay behind Approve / Modify / Reject.
           </p>
         </div>
-        <span className="persistence-pill">{persistence}</span>
+        <span className="persistence-pill">{persistence === "postgres" ? "postgres" : "in\u00a0memory"}</span>
       </header>
 
       <div className="contract-tabs" role="tablist">

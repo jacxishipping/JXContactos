@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Manrope } from "next/font/google";
+import { Bricolage_Grotesque, Fraunces } from "next/font/google";
 import "./globals.css";
 
 const display = Fraunces({
@@ -7,7 +7,7 @@ const display = Fraunces({
   subsets: ["latin"],
 });
 
-const sans = Manrope({
+const sans = Bricolage_Grotesque({
   variable: "--font-sans",
   subsets: ["latin"],
 });
