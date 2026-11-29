@@ -79,6 +79,23 @@ Accuracy rules:
 - PR drafts cite only the brief, architecture notes, and fix plan — no invented diffs or CI results.
 `.trim();
 
+const RESEARCH_OPERATING_ADDENDUM = `
+### General Research & Analysis — Operating Addendum (runtime)
+
+Workflow for this domain:
+1. Create a brief via UI or \`createResearchBrief\` (topic: general / market / competitive / technical / policy / academic).
+2. Structure intake with \`saveResearchPacket\` — citation stubs and claims only from provided material. Never invent sources, titles, URLs, DOIs, publishers, dates, or quotes.
+3. Sourced notes pack, quality flags, and synthesis (analysis vs recommendations clearly separated) are computed deterministically (also via \`recomputeResearchArtifacts\` / \`getResearchAnalysis\`).
+4. Risk flags: missing sources, unsourced claims, incomplete citation stubs, high-stakes recommendations.
+5. Recommendations MUST go through \`proposeAction\` for human Approve / Modify / Reject — never auto-adopt research advice as a decision.
+6. Persist durable facts with \`saveMemory\` / \`createDeadlineAlert\` (domain=research).
+
+Accuracy rules:
+- Stay factual. Clearly separate analysis findings from recommendations in every response.
+- Never invent citations. Missing sources stay missing / labeled gaps.
+- This is decision support, not formal legal, financial, medical, or audit attestation.
+`.trim();
+
 export function buildRuntimeInjection(
   domainId: DomainId,
   userContext: string,
@@ -106,6 +123,10 @@ export function buildRuntimeInjection(
 
   if (domainId === "engineering") {
     lines.push("", ENGINEERING_OPERATING_ADDENDUM);
+  }
+
+  if (domainId === "research") {
+    lines.push("", RESEARCH_OPERATING_ADDENDUM);
   }
 
   return lines.join("\n");

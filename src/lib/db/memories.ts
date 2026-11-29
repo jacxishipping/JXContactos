@@ -162,6 +162,21 @@ export async function formatUserContext(
     }
   }
 
+  if (domain === "research") {
+    const { listResearchBriefs, summarizeResearchForContext } = await import(
+      "@/lib/research/store"
+    );
+    const briefs = await listResearchBriefs(userId, 5);
+    if (briefs.length > 0) {
+      sections.push(
+        "Recent research briefs:",
+        ...briefs.map(
+          (b, index) => `${index + 1}. ${summarizeResearchForContext(b)}`,
+        ),
+      );
+    }
+  }
+
   if (rows.length === 0 && sections.length === 0) {
     return "No stored memory for this domain yet.";
   }

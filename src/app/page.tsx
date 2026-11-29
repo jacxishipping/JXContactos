@@ -6,6 +6,7 @@ import { ComplianceWorkspace } from "@/components/compliance/compliance-workspac
 import { ContractWorkspace } from "@/components/contract/contract-workspace";
 import { UnderwritingWorkspace } from "@/components/underwriting/underwriting-workspace";
 import { EngineeringWorkspace } from "@/components/engineering/engineering-workspace";
+import { ResearchWorkspace } from "@/components/research/research-workspace";
 import { DomainSwitcher } from "@/components/domain-switcher";
 import { MemoryPanel } from "@/components/memory-panel";
 import { DEFAULT_DOMAIN, type DomainId } from "@/lib/domains";
@@ -51,6 +52,14 @@ export default function HomePage() {
       {domain === "engineering" ? (
         <div className="contract-shell">
           <EngineeringWorkspace
+            onAskAgent={(prompt) => chatRef.current?.sendPrompt(prompt)}
+          />
+        </div>
+      ) : null}
+
+      {domain === "research" ? (
+        <div className="contract-shell">
+          <ResearchWorkspace
             onAskAgent={(prompt) => chatRef.current?.sendPrompt(prompt)}
           />
         </div>

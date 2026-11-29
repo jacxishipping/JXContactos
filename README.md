@@ -6,7 +6,7 @@ Multi-domain AI agent SaaS for Contract Lifecycle, Compliance Evidence, Underwri
 
 - Next.js App Router + TypeScript + Tailwind CSS
 - Vercel AI SDK (`streamText` / `generateObject` + tools + `useChat`)
-- Postgres via Drizzle: unified `memories` (`domain` column) + dedicated `contracts`, `compliance_assessments`, `underwriting_cases`, and `engineering_briefs` tables
+- Postgres via Drizzle: unified `memories` (`domain` column) + dedicated `contracts`, `compliance_assessments`, `underwriting_cases`, `engineering_briefs`, and `research_briefs` tables
 - System prompt in `prompts/nexus-system-prompt.md` with per-request **Active Domain** + **User Context** injection
 
 ## Contract Lifecycle (default domain)
@@ -72,6 +72,22 @@ Agent tools (Engineering domain): `createEngineeringBrief`, `listEngineeringBrie
 
 Sample fixtures: `fixtures/sample-engineering-issue.txt`, `fixtures/sample-engineering-brief.json`.
 
+## General Research & Analysis
+
+Research workspace for open-ended questions with cited notes and separated synthesis:
+
+1. **Intake** — create a topic-focus brief + research notes / source excerpts
+2. **Research brief** — question, scope, known facts, open questions, gaps (never invent sources)
+3. **Sourced notes** — claims linked to citation stub ids; unsourced claims stay labeled
+4. **Citation stubs** — title / locator / publisher only when provided — never invented
+5. **Synthesis** — analysis findings and recommendations in separate sections
+6. **Quality flags** — missing sources, unsourced claims, incomplete stubs, high-stakes recommendations
+7. **Human gate** — recommendations use `proposeAction` → Approve / Modify / Reject
+
+Agent tools (Research domain): `createResearchBrief`, `listResearchBriefs`, `listResearchTopicHints`, `saveResearchPacket`, `getResearchAnalysis`, `recomputeResearchArtifacts`, plus shared tools.
+
+Sample fixtures: `fixtures/sample-research-notes.txt`, `fixtures/sample-research-packet.json`.
+
 ## Setup
 
 ```bash
@@ -99,6 +115,7 @@ psql "$DATABASE_URL" -f drizzle/0001_contracts.sql
 psql "$DATABASE_URL" -f drizzle/0002_compliance.sql
 psql "$DATABASE_URL" -f drizzle/0003_underwriting.sql
 psql "$DATABASE_URL" -f drizzle/0004_engineering.sql
+psql "$DATABASE_URL" -f drizzle/0005_research.sql
 ```
 
 ### Develop
@@ -118,6 +135,7 @@ npm run verify:contract
 npm run verify:compliance
 npm run verify:underwriting
 npm run verify:engineering
+npm run verify:research
 ```
 
 Applies sample grounded fixtures through deterministic engines (no model call).
@@ -126,10 +144,10 @@ Applies sample grounded fixtures through deterministic engines (no model call).
 
 1. Dashboard switches domains (Contract / Compliance / Underwriting / Engineering / Research).
 2. Each chat request injects Active Domain + User Context into the Nexus system prompt.
-3. Domain workspaces persist in dedicated tables (`contracts`, `compliance_assessments`, `underwriting_cases`, `engineering_briefs`) or in-memory fallback, and write domain memories (`domain=…`).
+3. Domain workspaces persist in dedicated tables (`contracts`, `compliance_assessments`, `underwriting_cases`, `engineering_briefs`, `research_briefs`) or in-memory fallback, and write domain memories (`domain=…`).
 4. Shared tools: `saveMemory`, `recallMemories`, `proposeAction`, `createDeadlineAlert`.
 5. `proposeAction` requires human **Approve / Modify / Reject** before execution (`toolApproval: user-approval`).
-6. Accuracy: never invent contract terms, compliance evidence, underwriting numbers, or undocumented engineering framework behavior; label assumptions, gaps, and confidence.
+6. Accuracy: never invent contract terms, compliance evidence, underwriting numbers, undocumented engineering framework behavior, or research citations; label assumptions, gaps, and confidence; keep research analysis separate from recommendations.
 
 ## Scripts
 
@@ -142,6 +160,7 @@ Applies sample grounded fixtures through deterministic engines (no model call).
 | `npm run verify:compliance` | Deterministic compliance gap/matrix/package/roadmap smoke test |
 | `npm run verify:underwriting` | Deterministic underwriting red-flag/memo/conditions/comparative smoke test |
 | `npm run verify:engineering` | Deterministic engineering quality/architecture/fix-plan/PR smoke test |
+| `npm run verify:research` | Deterministic research citations/notes/synthesis/quality smoke test |
 | `npm run db:push` | Push Drizzle schema to Postgres |
 | `npm run db:generate` | Generate migrations |
 | `npm run lint` | ESLint |
@@ -150,7 +169,7 @@ Applies sample grounded fixtures through deterministic engines (no model call).
 
 - Roadmap (domain status + next): [`ROADMAP.md`](./ROADMAP.md)
 - Agent guidance: [`AGENTS.md`](./AGENTS.md)
-- Product feature notes: project store `docs/contract-domain-features.md`, `docs/compliance-domain-features.md`, `docs/underwriting-domain-features.md`, `docs/engineering-domain-features.md`
+- Product feature notes: project store `docs/contract-domain-features.md`, `docs/compliance-domain-features.md`, `docs/underwriting-domain-features.md`, `docs/engineering-domain-features.md`, `docs/research-domain-features.md`
 - Base system prompt: `prompts/nexus-system-prompt.md`
 
 ## Deploy

@@ -33,6 +33,13 @@ import type {
   IssueBrief,
   PrDraft,
 } from "@/lib/engineering/types";
+import type {
+  CitationStub,
+  ResearchBrief,
+  ResearchQualityReport,
+  ResearchSynthesis,
+  SourcedNotesPack,
+} from "@/lib/research/types";
 
 export const memories = pgTable("memories", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -153,3 +160,28 @@ export const engineeringBriefs = pgTable("engineering_briefs", {
 
 export type EngineeringBriefRow = typeof engineeringBriefs.$inferSelect;
 export type NewEngineeringBrief = typeof engineeringBriefs.$inferInsert;
+
+export const researchBriefs = pgTable("research_briefs", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: varchar("user_id", { length: 128 }).notNull().default("default"),
+  title: varchar("title", { length: 512 }).notNull(),
+  topicFocus: varchar("topic_focus", { length: 64 })
+    .notNull()
+    .default("general"),
+  notes: text("notes"),
+  researchBrief: jsonb("research_brief").$type<ResearchBrief | null>(),
+  citations: jsonb("citations").$type<CitationStub[] | null>(),
+  sourcedNotes: jsonb("sourced_notes").$type<SourcedNotesPack | null>(),
+  synthesis: jsonb("synthesis").$type<ResearchSynthesis | null>(),
+  qualityReport: jsonb("quality_report").$type<ResearchQualityReport | null>(),
+  status: varchar("status", { length: 32 }).notNull().default("draft"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
+export type ResearchBriefRow = typeof researchBriefs.$inferSelect;
+export type NewResearchBrief = typeof researchBriefs.$inferInsert;

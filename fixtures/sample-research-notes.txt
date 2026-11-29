@@ -1,0 +1,57 @@
+Title: Warehouse robotics adoption for mid-market US logistics
+
+Topic focus: market / industry research
+
+Research question:
+Should Jacxi Shipping pilot autonomous mobile robots (AMRs) in two mid-market warehouses in 2026?
+
+Scope (stated):
+- Mid-market US logistics warehouses (50–200 employees)
+- AMR / goods-to-person robotics only — not full lights-out automation
+- Decision window: board review Q1 2026
+
+Known facts from intake (user-provided):
+- Two warehouses already run WMS AcmeFlow 4.2 (stated by ops lead)
+- CapEx soft ceiling mentioned verbally as "under $2M combined" — not in a signed budget
+- One incomplete source stub noted by analyst: "McKinsey warehouse automation piece" with no URL or year
+
+Sources provided by analyst (do not invent others):
+1. id=src-mhi
+   title: MHI Annual Industry Report — Robotics chapter excerpt
+   locator: https://www.mhi.org/publications/report (user pasted link; verify later)
+   publisher: MHI
+   publishedDate: not stated
+   excerpt: "AMR deployments continue to expand in distribution centers"
+2. id=src-internal
+   title: Internal ops interview notes — Site A
+   locator: null (file path not attached)
+   publisher: Jacxi Shipping ops
+   publishedDate: 2025-11-10
+   excerpt: "Dock congestion at Site A is the top pain; labor overtime up YoY"
+3. id=src-missing
+   title: null
+   locator: null
+   publisher: null
+   notes: placeholder for a vendor ROI slide deck that was promised but not attached
+
+Claims / notes from analyst:
+- Fact: Site A overtime is up year-over-year (cites src-internal)
+- Analysis: AMR may reduce dock congestion if integration with AcmeFlow is feasible (cites src-mhi + src-internal) — feasibility not verified
+- Claim without source: "Industry payback is typically under 18 months" — analyst admitted no citation; leave unsourced
+- Claim referencing incomplete stub: "McKinsey says automation ROI is strong" — no usable locator
+
+Open questions:
+- What is AcmeFlow's supported AMR integration surface?
+- Is the $2M capEx figure board-approved?
+- Which vendor shortlist is in scope?
+
+Constraints:
+- High-stakes board recommendation — must not invent market stats or peer benchmarks
+- Any pilot commit requires human Approve / Modify / Reject
+- Stay factual; clearly separate analysis from recommendation
+
+Gaps called out by analyst:
+- Vendor ROI deck missing
+- McKinsey citation incomplete (no URL/year)
+- No peer warehouse case study attached
+- Industry payback claim unsourced

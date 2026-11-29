@@ -61,6 +61,25 @@ import {
   STACK_FOCUS_LABELS,
   listStackHints,
 } from "@/lib/engineering/stack";
+import {
+  researchPacketSchema,
+  topicFocusSchema,
+} from "@/lib/research/schema";
+import { normalizeCitationStubs } from "@/lib/research/citations";
+import { buildSourcedNotesPack } from "@/lib/research/notes";
+import { computeQualityReport as computeResearchQualityReport } from "@/lib/research/quality";
+import { buildSynthesis } from "@/lib/research/synthesis";
+import {
+  createResearchBrief,
+  getResearchBrief,
+  listResearchBriefs,
+  updateResearchBrief,
+} from "@/lib/research/store";
+import { applyResearchPacket } from "@/lib/research/analyze";
+import {
+  TOPIC_FOCUS_LABELS,
+  listTopicHints,
+} from "@/lib/research/topics";
 
 function createSharedTools(domain: DomainId): ToolSet {
   return {
@@ -880,6 +899,216 @@ function createEngineeringTools(): ToolSet {
   };
 }
 
+function createResearchTools(): ToolSet {
+  return {
+    createResearchBrief: tool({
+      description:
+        "Create a general research brief for market, competitive, technical, policy, academic, or general analysis. Does not invent sources.",
+      inputSchema: z.object({
+        title: z.string().optional().describe("Optional brief title"),
+        topicFocus: topicFocusSchema.default("general"),
+        notes: z
+          .string()
+          .optional()
+          .describe("Optional intake notes / source excerpts"),
+      }),
+      execute: async ({ title, topicFocus, notes }) => {
+        const record = await createResearchBrief({
+          title:
+            title?.trim() ||
+            `${TOPIC_FOCUS_LABELS[topicFocus]} brief`,
+          topicFocus,
+          notes: notes ?? null,
+        });
+        await writeMemory({
+          domain: "research",
+          kind: "entity",
+          content: `Created ${TOPIC_FOCUS_LABELS[topicFocus]} research brief "${record.title}" (${record.id})`,
+          metadata: {
+            briefId: record.id,
+            topicFocus: record.topicFocus,
+          },
+        });
+        return {
+          ok: true,
+          briefId: record.id,
+          title: record.title,
+          topicFocus: record.topicFocus,
+          status: record.status,
+          topicHintCount: listTopicHints(topicFocus).length,
+        };
+      },
+    }),
+
+    listResearchBriefs: tool({
+      description: "List recent research briefs and analysis status.",
+      inputSchema: z.object({
+        limit: z.number().int().min(1).max(20).default(10),
+      }),
+      execute: async ({ limit }) => {
+        const rows = await listResearchBriefs("default", limit);
+        return {
+          count: rows.length,
+          briefs: rows.map((row) => ({
+            id: row.id,
+            title: row.title,
+            topicFocus: row.topicFocus,
+            status: row.status,
+            qualitySeverity: row.qualityReport?.overallSeverity ?? null,
+            citationCount: row.citations?.length ?? null,
+            createdAt: row.createdAt.toISOString(),
+          })),
+        };
+      },
+    }),
+
+    listResearchTopicHints: tool({
+      description:
+        "List topic hint catalog entries for a focus area (general, market, competitive, technical, policy, academic).",
+      inputSchema: z.object({
+        topicFocus: topicFocusSchema.default("general"),
+      }),
+      execute: async ({ topicFocus }) => {
+        const hints = listTopicHints(topicFocus);
+        return {
+          topicFocus,
+          label: TOPIC_FOCUS_LABELS[topicFocus],
+          count: hints.length,
+          hints,
+        };
+      },
+    }),
+
+    saveResearchPacket: tool({
+      description:
+        "Persist a grounded research brief, citation stubs, and sourced notes. Never invent sources, titles, URLs, DOIs, or publishers — mark gaps. Then deterministically computes sourced-notes pack, quality flags, and synthesis with analysis vs recommendations separated.",
+      inputSchema: researchPacketSchema.extend({
+        briefId: z.string().uuid(),
+      }),
+      execute: async ({ briefId, researchBrief, citations, notes }) => {
+        const updated = await applyResearchPacket(briefId, {
+          researchBrief,
+          citations,
+          notes,
+        });
+        if (!updated) {
+          return { ok: false, error: "Brief not found" };
+        }
+        return {
+          ok: true,
+          briefId: updated.id,
+          status: updated.status,
+          overallConfidence: updated.researchBrief?.overallConfidence,
+          citationCount: updated.citations?.length ?? 0,
+          qualitySeverity: updated.qualityReport?.overallSeverity,
+          qualityScore: updated.qualityReport?.score,
+          triggeredFlags: updated.qualityReport?.flags
+            .filter((f) => f.triggered)
+            .map((f) => f.id),
+          findingCount: updated.synthesis?.analysis.findings.length ?? 0,
+          recommendationCount:
+            updated.synthesis?.recommendations.items.length ?? 0,
+          gaps: updated.researchBrief?.gaps ?? [],
+        };
+      },
+    }),
+
+    getResearchAnalysis: tool({
+      description:
+        "Retrieve stored research brief, citations, sourced notes, synthesis, and quality flags.",
+      inputSchema: z.object({
+        briefId: z.string().uuid(),
+      }),
+      execute: async ({ briefId }) => {
+        const record = await getResearchBrief(briefId);
+        if (!record) return { ok: false, error: "Brief not found" };
+        return {
+          ok: true,
+          id: record.id,
+          title: record.title,
+          topicFocus: record.topicFocus,
+          status: record.status,
+          researchBrief: record.researchBrief,
+          citations: record.citations,
+          sourcedNotes: record.sourcedNotes,
+          synthesis: record.synthesis,
+          qualityReport: record.qualityReport,
+        };
+      },
+    }),
+
+    recomputeResearchArtifacts: tool({
+      description:
+        "Recompute sourced notes, quality flags, and synthesis from the stored research brief + citations + notes (deterministic; no invented sources). Synthesis keeps analysis and recommendations separate.",
+      inputSchema: z.object({
+        briefId: z.string().uuid(),
+      }),
+      execute: async ({ briefId }) => {
+        const record = await getResearchBrief(briefId);
+        if (!record) return { ok: false, error: "Brief not found" };
+        if (!record.researchBrief || !record.citations) {
+          return {
+            ok: false,
+            error:
+              "No research packet stored — run saveResearchPacket first",
+          };
+        }
+
+        const notes =
+          record.sourcedNotes?.notes ??
+          [];
+        const citations = normalizeCitationStubs(record.citations);
+        const sourcedNotes = buildSourcedNotesPack(
+          notes,
+          citations,
+          record.researchBrief,
+        );
+        const qualitySeed = computeResearchQualityReport(
+          record.researchBrief,
+          citations,
+          sourcedNotes,
+          null,
+        );
+        const synthesis = buildSynthesis(
+          record.researchBrief,
+          citations,
+          sourcedNotes,
+          qualitySeed,
+          record.title,
+        );
+        const qualityReport = computeResearchQualityReport(
+          record.researchBrief,
+          citations,
+          sourcedNotes,
+          synthesis,
+        );
+
+        const updated = await updateResearchBrief(briefId, {
+          citations,
+          sourcedNotes,
+          synthesis,
+          qualityReport,
+          status: "pending_approval",
+        });
+
+        return {
+          ok: true,
+          briefId,
+          qualitySeverity: updated?.qualityReport?.overallSeverity,
+          triggeredFlags: updated?.qualityReport?.flags
+            .filter((f) => f.triggered)
+            .map((f) => f.id),
+          findingCount: updated?.synthesis?.analysis.findings.length,
+          recommendationCount:
+            updated?.synthesis?.recommendations.items.length,
+          recommendationsRequireApproval:
+            updated?.synthesis?.recommendations.requiresHumanApproval,
+        };
+      },
+    }),
+  };
+}
+
 export function createNexusTools(domain: DomainId): ToolSet {
   const shared = createSharedTools(domain);
   if (domain === "contract") {
@@ -893,6 +1122,9 @@ export function createNexusTools(domain: DomainId): ToolSet {
   }
   if (domain === "engineering") {
     return { ...shared, ...createEngineeringTools() };
+  }
+  if (domain === "research") {
+    return { ...shared, ...createResearchTools() };
   }
   return shared;
 }

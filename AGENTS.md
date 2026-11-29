@@ -12,7 +12,7 @@ Guidance for coding agents working in this repository.
 | `compliance` | Compliance Evidence & Gap Analysis | Full workspace + tools + persistence |
 | `underwriting` | Underwriting & Decision Support | Full workspace + tools + persistence |
 | `engineering` | Specialized Engineering | Full workspace + tools + persistence |
-| `research` | General Research & Analysis | Switcher + prompt only — **next** |
+| `research` | General Research & Analysis | Full workspace + tools + persistence |
 
 See [`ROADMAP.md`](./ROADMAP.md) for status and planned work.
 
@@ -46,6 +46,7 @@ See [`ROADMAP.md`](./ROADMAP.md) for status and planned work.
 | Compliance | `src/components/compliance/*`, `src/lib/compliance/*`, `src/app/api/compliance/**` |
 | Underwriting | `src/components/underwriting/*`, `src/lib/underwriting/*`, `src/app/api/underwriting/**` |
 | Engineering | `src/components/engineering/*`, `src/lib/engineering/*`, `src/app/api/engineering/**` |
+| Research | `src/components/research/*`, `src/lib/research/*`, `src/app/api/research/**` |
 | Review gate UI | `src/components/review-gate.tsx` |
 | Schema / migrations | `src/lib/db/schema.ts`, `drizzle/` |
 | Fixtures / verify | `fixtures/`, `scripts/verify-*-logic.ts` |
@@ -67,6 +68,7 @@ npm run verify:contract
 npm run verify:compliance
 npm run verify:underwriting
 npm run verify:engineering
+npm run verify:research
 npm run build
 ```
 
