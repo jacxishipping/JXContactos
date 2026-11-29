@@ -19,6 +19,13 @@ import type {
   GapReport,
   RemediationRoadmap,
 } from "@/lib/compliance/types";
+import type {
+  ComparativeAnalysis,
+  ConditionsList,
+  DecisionMemo,
+  RedFlagReport,
+  UnderwritingCaseData,
+} from "@/lib/underwriting/types";
 
 export const memories = pgTable("memories", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -79,6 +86,30 @@ export const complianceAssessments = pgTable("compliance_assessments", {
     .notNull(),
 });
 
+export const underwritingCases = pgTable("underwriting_cases", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: varchar("user_id", { length: 128 }).notNull().default("default"),
+  title: varchar("title", { length: 512 }).notNull(),
+  productType: varchar("product_type", { length: 64 })
+    .notNull()
+    .default("finance"),
+  notes: text("notes"),
+  caseData: jsonb("case_data").$type<UnderwritingCaseData | null>(),
+  redFlags: jsonb("red_flags").$type<RedFlagReport | null>(),
+  decisionMemo: jsonb("decision_memo").$type<DecisionMemo | null>(),
+  conditions: jsonb("conditions").$type<ConditionsList | null>(),
+  comparativeAnalysis: jsonb("comparative_analysis").$type<
+    ComparativeAnalysis | null
+  >(),
+  status: varchar("status", { length: 32 }).notNull().default("draft"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+});
+
 export type Memory = typeof memories.$inferSelect;
 export type NewMemory = typeof memories.$inferInsert;
 export type ContractRow = typeof contracts.$inferSelect;
@@ -86,3 +117,5 @@ export type NewContract = typeof contracts.$inferInsert;
 export type ComplianceAssessmentRow = typeof complianceAssessments.$inferSelect;
 export type NewComplianceAssessment =
   typeof complianceAssessments.$inferInsert;
+export type UnderwritingCaseRow = typeof underwritingCases.$inferSelect;
+export type NewUnderwritingCase = typeof underwritingCases.$inferInsert;

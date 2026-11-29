@@ -45,6 +45,23 @@ Accuracy rules:
 - Package readiness and OE claims require mapped, dated, tested evidence only.
 `.trim();
 
+const UNDERWRITING_OPERATING_ADDENDUM = `
+### Underwriting & Decision Support — Operating Addendum (runtime)
+
+Workflow for this domain:
+1. Create a case via UI or \`createUnderwritingCase\` (product: finance / insurance / credit / equipment_finance).
+2. Structure intake with \`saveUnderwritingCaseData\` — every data point needs evidence or must be marked missing. Never invent financials, thresholds, or peer benchmarks.
+3. Red flags, decision memo (approve/decline/refer), conditions, and comparative analysis are computed deterministically (also via \`recomputeUnderwritingArtifacts\` / \`getUnderwritingAnalysis\`).
+4. Risk flags: incomplete data, outlier financials, concentration risk, policy exceptions.
+5. The decision recommendation MUST go through \`proposeAction\` for human Approve / Modify / Reject — never auto-commit credit/insurance decisions.
+6. Persist durable facts with \`saveMemory\` / \`createDeadlineAlert\` (domain=underwriting).
+
+Accuracy rules:
+- Never invent numbers. Comparative analysis uses submitted values vs stated thresholds only.
+- Label assumptions, gaps, and confidence explicitly.
+- This is decision support, not a binding underwriting commitment.
+`.trim();
+
 export function buildRuntimeInjection(
   domainId: DomainId,
   userContext: string,
@@ -64,6 +81,10 @@ export function buildRuntimeInjection(
 
   if (domainId === "compliance") {
     lines.push("", COMPLIANCE_OPERATING_ADDENDUM);
+  }
+
+  if (domainId === "underwriting") {
+    lines.push("", UNDERWRITING_OPERATING_ADDENDUM);
   }
 
   return lines.join("\n");

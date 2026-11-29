@@ -1,0 +1,27 @@
+EQUIPMENT FINANCE SUBMISSION — Acme Packaging LLC
+Product: Equipment finance
+Applicant: Acme Packaging LLC
+Requested amount: USD 850,000
+Currency: USD
+
+Equipment: CNC packaging line (invoice attached)
+Invoice / equipment value: USD 1,000,000
+Down payment: USD 150,000
+Stated LTV guideline (internal policy): 80%
+Computed LTV from invoice and request: 85% (850,000 / 1,000,000)
+
+Cash flow (borrower package):
+- Trailing twelve-month revenue: USD 4,200,000
+- EBITDA: USD 620,000
+- DSCR (stated in package): 1.15
+- Internal DSCR guideline: minimum 1.25
+
+Concentration:
+- Top customer share of revenue: 38%
+- No separate concentration threshold stated in the package
+
+Policy notes:
+- Underwriter note: "LTV 85% exceeds 80% guideline — policy exception requested for strategic account."
+- Missing: audited financial statements for prior year; personal guaranty status not provided.
+
+Do not invent any other figures. Gaps remain gaps.

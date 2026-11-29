@@ -132,6 +132,21 @@ export async function formatUserContext(
     }
   }
 
+  if (domain === "underwriting") {
+    const { listCases, summarizeCaseForContext } = await import(
+      "@/lib/underwriting/store"
+    );
+    const cases = await listCases(userId, 5);
+    if (cases.length > 0) {
+      sections.push(
+        "Recent underwriting cases:",
+        ...cases.map(
+          (c, index) => `${index + 1}. ${summarizeCaseForContext(c)}`,
+        ),
+      );
+    }
+  }
+
   if (rows.length === 0 && sections.length === 0) {
     return "No stored memory for this domain yet.";
   }
