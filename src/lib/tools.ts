@@ -45,6 +45,22 @@ import {
   PRODUCT_TYPE_LABELS,
   listScoringCriteria,
 } from "@/lib/underwriting/criteria";
+import { issueBriefSchema, stackFocusSchema } from "@/lib/engineering/schema";
+import { computeQualityReport } from "@/lib/engineering/quality";
+import { buildArchitectureNotes } from "@/lib/engineering/architecture";
+import { generateFixPlan } from "@/lib/engineering/fixplan";
+import { generatePrDraft } from "@/lib/engineering/prdraft";
+import {
+  createBrief,
+  getBrief,
+  listBriefs,
+  updateBrief,
+} from "@/lib/engineering/store";
+import { applyIssueBrief } from "@/lib/engineering/analyze";
+import {
+  STACK_FOCUS_LABELS,
+  listStackHints,
+} from "@/lib/engineering/stack";
 
 function createSharedTools(domain: DomainId): ToolSet {
   return {
@@ -670,6 +686,200 @@ function createUnderwritingTools(): ToolSet {
   };
 }
 
+function createEngineeringTools(): ToolSet {
+  return {
+    createEngineeringBrief: tool({
+      description:
+        "Create an engineering issue/debug brief for Next.js, Vercel, React, TypeScript, AI SDK, database, or general stack. Does not invent framework behavior.",
+      inputSchema: z.object({
+        title: z.string().optional().describe("Optional brief title"),
+        stackFocus: stackFocusSchema.default("nextjs"),
+        notes: z
+          .string()
+          .optional()
+          .describe("Optional intake notes / error context"),
+      }),
+      execute: async ({ title, stackFocus, notes }) => {
+        const record = await createBrief({
+          title:
+            title?.trim() ||
+            `${STACK_FOCUS_LABELS[stackFocus]} brief`,
+          stackFocus,
+          notes: notes ?? null,
+        });
+        await writeMemory({
+          domain: "engineering",
+          kind: "entity",
+          content: `Created ${STACK_FOCUS_LABELS[stackFocus]} engineering brief "${record.title}" (${record.id})`,
+          metadata: {
+            briefId: record.id,
+            stackFocus: record.stackFocus,
+          },
+        });
+        return {
+          ok: true,
+          briefId: record.id,
+          title: record.title,
+          stackFocus: record.stackFocus,
+          status: record.status,
+          stackHintCount: listStackHints(stackFocus).length,
+        };
+      },
+    }),
+
+    listEngineeringBriefs: tool({
+      description: "List recent engineering briefs and analysis status.",
+      inputSchema: z.object({
+        limit: z.number().int().min(1).max(20).default(10),
+      }),
+      execute: async ({ limit }) => {
+        const rows = await listBriefs("default", limit);
+        return {
+          count: rows.length,
+          briefs: rows.map((row) => ({
+            id: row.id,
+            title: row.title,
+            stackFocus: row.stackFocus,
+            status: row.status,
+            qualitySeverity: row.qualityReport?.overallSeverity ?? null,
+            prTitle: row.prDraft?.title ?? null,
+            createdAt: row.createdAt.toISOString(),
+          })),
+        };
+      },
+    }),
+
+    listEngineeringStackHints: tool({
+      description:
+        "List stack hint catalog entries for a focus area (nextjs, vercel, react, typescript, ai_sdk, database, general).",
+      inputSchema: z.object({
+        stackFocus: stackFocusSchema.default("nextjs"),
+      }),
+      execute: async ({ stackFocus }) => {
+        const hints = listStackHints(stackFocus);
+        return {
+          stackFocus,
+          label: STACK_FOCUS_LABELS[stackFocus],
+          count: hints.length,
+          hints,
+        };
+      },
+    }),
+
+    saveEngineeringIssueBrief: tool({
+      description:
+        "Persist a grounded issue/debug brief. Never invent undocumented framework behavior, file paths, versions, or repro steps — mark gaps. Then deterministically computes architecture notes, quality flags, fix plan, and PR draft.",
+      inputSchema: z.object({
+        briefId: z.string().uuid(),
+        issueBrief: issueBriefSchema,
+      }),
+      execute: async ({ briefId, issueBrief }) => {
+        const updated = await applyIssueBrief(briefId, issueBrief);
+        if (!updated) {
+          return { ok: false, error: "Brief not found" };
+        }
+        return {
+          ok: true,
+          briefId: updated.id,
+          status: updated.status,
+          overallConfidence: updated.issueBrief?.overallConfidence,
+          qualitySeverity: updated.qualityReport?.overallSeverity,
+          qualityScore: updated.qualityReport?.score,
+          triggeredFlags: updated.qualityReport?.flags
+            .filter((f) => f.triggered)
+            .map((f) => f.id),
+          fixSteps: updated.fixPlan?.steps.length ?? 0,
+          prTitle: updated.prDraft?.title ?? null,
+          gaps: updated.issueBrief?.gaps ?? [],
+        };
+      },
+    }),
+
+    getEngineeringAnalysis: tool({
+      description:
+        "Retrieve stored issue brief, architecture notes, quality flags, fix plan, and PR draft.",
+      inputSchema: z.object({
+        briefId: z.string().uuid(),
+      }),
+      execute: async ({ briefId }) => {
+        const record = await getBrief(briefId);
+        if (!record) return { ok: false, error: "Brief not found" };
+        return {
+          ok: true,
+          id: record.id,
+          title: record.title,
+          stackFocus: record.stackFocus,
+          status: record.status,
+          issueBrief: record.issueBrief,
+          architectureNotes: record.architectureNotes,
+          qualityReport: record.qualityReport,
+          fixPlan: record.fixPlan,
+          prDraft: record.prDraft,
+        };
+      },
+    }),
+
+    recomputeEngineeringArtifacts: tool({
+      description:
+        "Recompute architecture notes, quality flags, fix plan, and PR draft from the stored issue brief (deterministic; no invention).",
+      inputSchema: z.object({
+        briefId: z.string().uuid(),
+      }),
+      execute: async ({ briefId }) => {
+        const record = await getBrief(briefId);
+        if (!record) return { ok: false, error: "Brief not found" };
+        if (!record.issueBrief) {
+          return {
+            ok: false,
+            error: "No issue brief stored — run saveEngineeringIssueBrief first",
+          };
+        }
+
+        const architectureNotes = buildArchitectureNotes(
+          record.issueBrief,
+          record.title,
+        );
+        const qualitySeed = computeQualityReport(record.issueBrief, null);
+        const fixPlan = generateFixPlan(
+          record.issueBrief,
+          architectureNotes,
+          qualitySeed,
+          record.title,
+        );
+        const qualityReport = computeQualityReport(
+          record.issueBrief,
+          fixPlan,
+        );
+        const prDraft = generatePrDraft(
+          record.issueBrief,
+          architectureNotes,
+          fixPlan,
+          record.title,
+        );
+
+        const updated = await updateBrief(briefId, {
+          architectureNotes,
+          qualityReport,
+          fixPlan,
+          prDraft,
+          status: "pending_approval",
+        });
+
+        return {
+          ok: true,
+          briefId,
+          qualitySeverity: updated?.qualityReport?.overallSeverity,
+          triggeredFlags: updated?.qualityReport?.flags
+            .filter((f) => f.triggered)
+            .map((f) => f.id),
+          fixSteps: updated?.fixPlan?.steps.length,
+          prTitle: updated?.prDraft?.title,
+        };
+      },
+    }),
+  };
+}
+
 export function createNexusTools(domain: DomainId): ToolSet {
   const shared = createSharedTools(domain);
   if (domain === "contract") {
@@ -680,6 +890,9 @@ export function createNexusTools(domain: DomainId): ToolSet {
   }
   if (domain === "underwriting") {
     return { ...shared, ...createUnderwritingTools() };
+  }
+  if (domain === "engineering") {
+    return { ...shared, ...createEngineeringTools() };
   }
   return shared;
 }

@@ -5,6 +5,7 @@ import { ChatPanel, type ChatPanelHandle } from "@/components/chat-panel";
 import { ComplianceWorkspace } from "@/components/compliance/compliance-workspace";
 import { ContractWorkspace } from "@/components/contract/contract-workspace";
 import { UnderwritingWorkspace } from "@/components/underwriting/underwriting-workspace";
+import { EngineeringWorkspace } from "@/components/engineering/engineering-workspace";
 import { DomainSwitcher } from "@/components/domain-switcher";
 import { MemoryPanel } from "@/components/memory-panel";
 import { DEFAULT_DOMAIN, type DomainId } from "@/lib/domains";
@@ -42,6 +43,14 @@ export default function HomePage() {
       {domain === "underwriting" ? (
         <div className="contract-shell">
           <UnderwritingWorkspace
+            onAskAgent={(prompt) => chatRef.current?.sendPrompt(prompt)}
+          />
+        </div>
+      ) : null}
+
+      {domain === "engineering" ? (
+        <div className="contract-shell">
+          <EngineeringWorkspace
             onAskAgent={(prompt) => chatRef.current?.sendPrompt(prompt)}
           />
         </div>

@@ -62,6 +62,23 @@ Accuracy rules:
 - This is decision support, not a binding underwriting commitment.
 `.trim();
 
+const ENGINEERING_OPERATING_ADDENDUM = `
+### Specialized Engineering — Operating Addendum (runtime)
+
+Workflow for this domain:
+1. Create a brief via UI or \`createEngineeringBrief\` (stack: nextjs / vercel / react / typescript / ai_sdk / database / general).
+2. Structure intake with \`saveEngineeringIssueBrief\` — every fact needs evidence or must be marked missing. Never invent undocumented Next.js, Vercel, React, TypeScript, or AI SDK behavior, file paths, versions, or error messages.
+3. Architecture notes, quality flags, step-by-step fix plan, and PR description draft are computed deterministically (also via \`recomputeEngineeringArtifacts\` / \`getEngineeringAnalysis\`).
+4. Risk flags: missing repro, undocumented assumptions, speculative APIs, high-stakes changes (deploy / migration / production).
+5. High-stakes merge, deploy, or schema changes MUST go through \`proposeAction\` for human Approve / Modify / Reject — never auto-execute irreversible steps.
+6. Persist durable facts with \`saveMemory\` / \`createDeadlineAlert\` (domain=engineering).
+
+Accuracy rules:
+- Prefer working, grounded guidance. If the project context is missing, say so and ask.
+- Never assume undocumented framework behavior; label assumptions and confidence explicitly.
+- PR drafts cite only the brief, architecture notes, and fix plan — no invented diffs or CI results.
+`.trim();
+
 export function buildRuntimeInjection(
   domainId: DomainId,
   userContext: string,
@@ -85,6 +102,10 @@ export function buildRuntimeInjection(
 
   if (domainId === "underwriting") {
     lines.push("", UNDERWRITING_OPERATING_ADDENDUM);
+  }
+
+  if (domainId === "engineering") {
+    lines.push("", ENGINEERING_OPERATING_ADDENDUM);
   }
 
   return lines.join("\n");
