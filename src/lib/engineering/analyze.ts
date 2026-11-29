@@ -15,8 +15,7 @@ import type {
   EngineeringRecord,
 } from "@/lib/engineering/types";
 import { writeMemory } from "@/lib/db/memories";
-
-const MODEL = process.env.AI_MODEL ?? "openai/gpt-4o-mini";
+import { getLanguageModel, requireAiProvider } from "@/lib/ai/provider";
 
 function intakeInstructions(stackFocus: StackFocus): string {
   const hints = listStackHints(stackFocus)
@@ -43,7 +42,7 @@ export async function extractIssueBriefWithModel(
   sourceNotes: string,
 ): Promise<IssueBrief> {
   const result = await generateObject({
-    model: MODEL,
+    model: getLanguageModel(),
     schema: issueBriefSchema,
     system: intakeInstructions(stackFocus),
     prompt: `Structure the following ${STACK_FOCUS_LABELS[stackFocus]} engineering issue/debug brief. Do not invent framework behavior.\n\n---\n${sourceNotes.slice(0, 120_000)}\n---`,
@@ -129,17 +128,7 @@ export async function analyzeBrief(
     throw new Error("Brief not found");
   }
 
-  const hasKey = Boolean(
-    process.env.AI_GATEWAY_API_KEY ||
-      process.env.OPENAI_API_KEY ||
-      process.env.VERCEL_OIDC_TOKEN,
-  );
-
-  if (!hasKey) {
-    throw new Error(
-      "AI provider key required for brief structuring (set AI_GATEWAY_API_KEY). Architecture/fix plan/PR draft run only after grounded issue brief.",
-    );
-  }
+  requireAiProvider("brief structuring");
 
   if (!sourceNotes.trim()) {
     throw new Error(

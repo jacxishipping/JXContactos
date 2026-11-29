@@ -41,6 +41,7 @@ See [`ROADMAP.md`](./ROADMAP.md) for status and planned work.
 | Prompt + domain addenda | `src/lib/prompt.ts`, `prompts/nexus-system-prompt.md` |
 | Agent tools | `src/lib/tools.ts` |
 | Chat API | `src/app/api/chat/route.ts` |
+| AI provider / settings | `src/lib/ai/*`, `src/app/api/settings/ai/route.ts`, `src/components/ai-settings.tsx` |
 | Memories API / store | `src/app/api/memories/route.ts`, `src/lib/db/memories.ts` |
 | Contract | `src/components/contract/*`, `src/lib/contract/*`, `src/app/api/contracts/**` |
 | Compliance | `src/components/compliance/*`, `src/lib/compliance/*`, `src/app/api/compliance/**` |
@@ -74,7 +75,7 @@ npm run build
 
 ## Env
 
-See `.env.example`: `AI_GATEWAY_API_KEY` (chat / AI extract), optional `AI_MODEL`, optional `DATABASE_URL`.
+See `.env.example`: AI via `AI_GATEWAY_API_KEY`, or custom OpenAI-compatible `AI_BASE_URL` + `AI_API_KEY`, or `OPENAI_API_KEY`; optional `AI_MODEL`, `AI_SETTINGS_SECRET`, `DATABASE_URL`. Runtime Settings UI: `/api/settings/ai` + `src/lib/ai/provider.ts`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

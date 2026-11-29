@@ -97,11 +97,19 @@ cp .env.example .env.local
 
 ### Environment
 
+Configure **one** AI path (Gateway, custom OpenAI-compatible provider, or direct OpenAI). You can also set a custom provider at runtime via **AI provider** in the dashboard (API keys are encrypted server-side and never returned to the browser).
+
 | Variable | Required | Description |
 | --- | --- | --- |
-| `AI_GATEWAY_API_KEY` | Yes (for chat / AI extract) | [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) API key |
-| `AI_MODEL` | No | Gateway model id (default `openai/gpt-4o-mini`) |
+| `AI_GATEWAY_API_KEY` | One of the AI keys | [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) API key |
+| `AI_BASE_URL` | With `AI_API_KEY` | OpenAI-compatible base URL (e.g. `https://api.groq.com/openai/v1`) |
+| `AI_API_KEY` | With `AI_BASE_URL` | API key for the custom provider (`CUSTOM_AI_API_KEY` alias also works) |
+| `OPENAI_API_KEY` | Alternative | Direct OpenAI when not using Gateway or a custom base URL |
+| `AI_MODEL` | No | Model id (Gateway: `openai/gpt-4o-mini`; custom/OpenAI: provider id e.g. `gpt-4o-mini`) |
+| `AI_SETTINGS_SECRET` | Recommended in prod | Secret used to encrypt runtime API keys saved from Settings |
 | `DATABASE_URL` | No | Postgres URL. Without it, memories + domain records use in-process storage (dev-only) |
+
+**Resolution order:** runtime Settings (custom base URL + key) → env `AI_BASE_URL` + `AI_API_KEY` → AI Gateway → `OPENAI_API_KEY`. Custom providers use the Vercel AI SDK `createOpenAI({ baseURL, apiKey }).chat(modelId)` Chat Completions path so OpenAI-compatible hosts work.
 
 ### Database
 
@@ -174,4 +182,4 @@ Applies sample grounded fixtures through deterministic engines (no model call).
 
 ## Deploy
 
-Deploy on Vercel. Set `AI_GATEWAY_API_KEY` and `DATABASE_URL` in project environment variables. Bind HTTP to the platform-provided port (Vercel handles this for Next.js).
+Deploy on Vercel. Set your AI provider env (`AI_GATEWAY_API_KEY`, or `AI_BASE_URL` + `AI_API_KEY`, or `OPENAI_API_KEY`), optional `AI_SETTINGS_SECRET`, and `DATABASE_URL` in project environment variables. Bind HTTP to the platform-provided port (Vercel handles this for Next.js).

@@ -17,8 +17,7 @@ import type {
   SourcedNote,
 } from "@/lib/research/types";
 import { writeMemory } from "@/lib/db/memories";
-
-const MODEL = process.env.AI_MODEL ?? "openai/gpt-4o-mini";
+import { getLanguageModel, requireAiProvider } from "@/lib/ai/provider";
 
 function intakeInstructions(topicFocus: ResearchTopicFocus): string {
   const hints = listTopicHints(topicFocus)
@@ -49,7 +48,7 @@ export async function extractResearchPacketWithModel(
   notes: SourcedNote[];
 }> {
   const result = await generateObject({
-    model: MODEL,
+    model: getLanguageModel(),
     schema: researchPacketSchema,
     system: intakeInstructions(topicFocus),
     prompt: `Structure the following ${TOPIC_FOCUS_LABELS[topicFocus]} research intake. Do not invent sources or citations.\n\n---\n${sourceNotes.slice(0, 120_000)}\n---`,
@@ -151,17 +150,7 @@ export async function analyzeResearchBrief(
     throw new Error("Brief not found");
   }
 
-  const hasKey = Boolean(
-    process.env.AI_GATEWAY_API_KEY ||
-      process.env.OPENAI_API_KEY ||
-      process.env.VERCEL_OIDC_TOKEN,
-  );
-
-  if (!hasKey) {
-    throw new Error(
-      "AI provider key required for research structuring (set AI_GATEWAY_API_KEY). Synthesis runs only after grounded brief + citations.",
-    );
-  }
+  requireAiProvider("research structuring");
 
   if (!sourceNotes.trim()) {
     throw new Error(

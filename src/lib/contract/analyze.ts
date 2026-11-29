@@ -6,8 +6,7 @@ import { generateNegotiationBrief } from "@/lib/contract/brief";
 import { getContract, updateContract } from "@/lib/contract/store";
 import type { ContractExtraction, ContractRecord } from "@/lib/contract/types";
 import { writeMemory } from "@/lib/db/memories";
-
-const MODEL = process.env.AI_MODEL ?? "openai/gpt-4o-mini";
+import { getLanguageModel, requireAiProvider } from "@/lib/ai/provider";
 
 const EXTRACTION_INSTRUCTIONS = `You extract structured terms from vendor contracts for Nexus Contract Lifecycle.
 
@@ -24,7 +23,7 @@ export async function extractWithModel(
   sourceText: string,
 ): Promise<ContractExtraction> {
   const result = await generateObject({
-    model: MODEL,
+    model: getLanguageModel(),
     schema: contractExtractionSchema,
     system: EXTRACTION_INSTRUCTIONS,
     prompt: `Extract contract terms from the following source. Do not invent.\n\n---\n${sourceText.slice(0, 120_000)}\n---`,
@@ -84,17 +83,7 @@ export async function analyzeContract(
     throw new Error("Contract not found");
   }
 
-  const hasKey = Boolean(
-    process.env.AI_GATEWAY_API_KEY ||
-      process.env.OPENAI_API_KEY ||
-      process.env.VERCEL_OIDC_TOKEN,
-  );
-
-  if (!hasKey) {
-    throw new Error(
-      "AI provider key required for extraction (set AI_GATEWAY_API_KEY). Risk/calendar/brief run only after a grounded extraction.",
-    );
-  }
+  requireAiProvider("extraction");
 
   const extraction = await extractWithModel(contract.sourceText);
   const updated = await applyExtraction(contractId, extraction);

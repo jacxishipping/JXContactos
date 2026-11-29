@@ -10,12 +10,21 @@ import { buildInstructions } from "@/lib/prompt";
 import { createNexusTools } from "@/lib/tools";
 import { DEFAULT_DOMAIN, isDomainId, type DomainId } from "@/lib/domains";
 import { formatUserContext } from "@/lib/db/memories";
+import { getLanguageModel, hasAiProvider } from "@/lib/ai/provider";
 
 export const maxDuration = 60;
 
-const MODEL = process.env.AI_MODEL ?? "openai/gpt-4o-mini";
-
 export async function POST(req: Request) {
+  if (!hasAiProvider()) {
+    return Response.json(
+      {
+        error:
+          "No AI provider configured. Set AI_GATEWAY_API_KEY, AI_BASE_URL + AI_API_KEY, or OPENAI_API_KEY — or open AI provider settings.",
+      },
+      { status: 503 },
+    );
+  }
+
   const body = await req.json();
   const messages = (body.messages ?? []) as UIMessage[];
   const domain: DomainId = isDomainId(body.domain)
@@ -26,7 +35,7 @@ export async function POST(req: Request) {
   const tools = createNexusTools(domain);
 
   const result = streamText({
-    model: MODEL,
+    model: getLanguageModel(),
     instructions: buildInstructions(domain, userContext),
     messages: await convertToModelMessages(messages),
     tools,

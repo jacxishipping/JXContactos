@@ -266,7 +266,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(
         {error ? (
           <div className="error-banner" role="alert">
             {error.message ||
-              "Chat request failed. Set AI_GATEWAY_API_KEY or OPENAI_API_KEY."}
+              "Chat request failed. Configure an AI provider (AI Gateway, custom base URL + key, or OpenAI) in env or Settings."}
           </div>
         ) : null}
 
